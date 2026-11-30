@@ -10,5 +10,5 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 .sites-runtime/
-
+.codex/
 anti-slop/
