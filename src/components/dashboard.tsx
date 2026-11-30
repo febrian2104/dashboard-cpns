@@ -687,6 +687,15 @@ export function Dashboard() {
           .
         </p>
         <span>Simpanan tersimpan di browser ini.</span>
+        <a
+          href="https://devbyte-mu.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-medium"
+          aria-label="Dibuat oleh devbyte (terbuka di tab baru)"
+        >
+          Dibuat oleh <span className="ml-1 font-semibold">devbyte</span>
+        </a>
       </footer>
     </>
   );
