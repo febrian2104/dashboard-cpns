@@ -4,27 +4,33 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/setup-db.mjs --if-configured --production",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
+    "db:check": "node scripts/check-db.mjs",
+    "db:setup": "node scripts/setup-db.mjs",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@next/env": "16.4.6",
     "html-to-text": "^9.0.5",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.5",
     "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "tsx": "^4.20.0",
     "tailwindcss": "4.3.5",
+    "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   },
   "engines": {

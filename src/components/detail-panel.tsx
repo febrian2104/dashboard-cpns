@@ -19,11 +19,13 @@ import { AgencyLogo } from "./agency-logo";
 export function DetailPanel({
   formation,
   saved,
+  saveDisabled,
   onSave,
   onClose,
 }: {
   formation: FormationSummary;
   saved: boolean;
+  saveDisabled: boolean;
   onSave: () => void;
   onClose: () => void;
 }) {
@@ -55,7 +57,8 @@ export function DetailPanel({
     }
     closeButton.current?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !document.querySelector("dialog[open]"))
+        onClose();
     };
     window.addEventListener("keydown", escape);
     return () => {
@@ -134,6 +137,7 @@ export function DetailPanel({
             className={saved ? "saved-button" : "primary"}
             onClick={onSave}
             aria-pressed={saved}
+            disabled={saveDisabled}
           >
             {saved ? "Tersimpan" : "Simpan formasi"}
           </button>

@@ -1,9 +1,10 @@
 # Arah desain dashboard CPNS
 
-Pilihan terbaru pengguna: tampilan putih dan biru menggunakan Tailwind CSS, tabel formasi dengan panel detail yang lebih besar. Pengerjaan tetap lokal. Antislop mode after dipilih untuk sesi ini.
+Pilihan terbaru pengguna: tampilan putih dan biru menggunakan Tailwind CSS, tabel formasi dengan panel detail yang lebih besar. Pengguna telah melakukan deploy ke Vercel; simpanan lintas perangkat memakai Neon PostgreSQL. Antislop mode after dipilih untuk sesi ini.
 
 - Identitas: alat pencarian formasi untuk dua program studi informatika; nama produk berupa teks, tanpa logo atau aset visual buatan.
 - ENERGY 1 / RHYTHM 1 / MOTION 1: konsentrasi pada membaca, menyaring, dan membandingkan data.
+- Akses simpanan: tombol di kanan atas membuka dialog native agar fokus keyboard tetap di dalam pengaturan. Form masuk dan pembuatan kode memakai satu dialog ringkas; panel biru menekankan kode yang perlu disimpan. Tidak ada aset visual baru. Pada ponsel label tombol dipendekkan menjadi Kode akses agar header muat.
 - Pembacaan desain: dashboard pencarian CPNS untuk lulusan informatika, visual putih-biru yang tenang dan jelas, ENERGY 1 / RHYTHM 1 / MOTION 1.
 - Warna: biru untuk tindakan utama, filter aktif, dan formasi terpilih; putih untuk area baca, slate untuk teks; merah hanya untuk status galat.
 - Tipografi: font sistem Segoe UI/Arial agar nama jabatan panjang tetap terbaca, tidak memerlukan unduhan font, dan terasa seperti alat kerja.

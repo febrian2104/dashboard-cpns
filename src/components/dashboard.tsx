@@ -10,6 +10,8 @@ import {
 } from "react";
 import { DetailPanel } from "./detail-panel";
 import { AgencyLogo } from "./agency-logo";
+import { SavedAccess } from "./saved-access";
+import { useSavedFormations } from "./use-saved-formations";
 import {
   checkedAt,
   degreeLabel,
@@ -20,7 +22,6 @@ import {
 import { DEGREES, FORMATION_TYPES, type FormationsResponse } from "@/lib/types";
 
 const PAGE_SIZE = 12;
-const BOOKMARK_KEY = "formasi-informatika:saved:v1";
 const EMPTY_FILTERS = {
   q: "",
   degree: "",
@@ -38,8 +39,8 @@ export function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
-  const [saved, setSaved] = useState<string[]>([]);
-  const [storageError, setStorageError] = useState(false);
+  const savedState = useSavedFormations();
+  const { saved, storageError, toggleSave } = savedState;
   const [savedOnly, setSavedOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -48,18 +49,6 @@ export function Dashboard() {
   const lastFetchedAt = useRef<string | null>(null);
   const detailTrigger = useRef<HTMLButtonElement | null>(null);
   const query = useDeferredValue(filters.q);
-
-  useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(
-        localStorage.getItem(BOOKMARK_KEY) || "[]",
-      );
-      if (Array.isArray(stored))
-        setSaved(stored.filter((id): id is string => typeof id === "string"));
-    } catch {
-      setStorageError(true);
-    }
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -186,19 +175,6 @@ export function Dashboard() {
     ([key, value]) => key !== "sort" && value,
   ).length;
 
-  function toggleSave(id: string) {
-    const next = saved.includes(id)
-      ? saved.filter((value) => value !== id)
-      : [...saved, id];
-    setSaved(next);
-    try {
-      localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next));
-      setStorageError(false);
-    } catch {
-      setStorageError(true);
-    }
-  }
-
   const closeDetail = useCallback(() => {
     setSelectedId(null);
     requestAnimationFrame(() =>
@@ -221,14 +197,19 @@ export function Dashboard() {
           <a className="wordmark" href="/">
             Formasi<span>Informatika</span>
           </a>
-          <nav aria-label="Sumber informasi">
+          <nav
+            aria-label="Sumber dan simpanan"
+            className="flex items-center gap-4"
+          >
             <a
+              className="hidden sm:inline-flex"
               href="https://sscasn.bkn.go.id/daftar-formasi/"
               target="_blank"
               rel="noreferrer"
             >
               Sumber resmi SSCASN
             </a>
+            <SavedAccess state={savedState} />
           </nav>
         </div>
       </header>
@@ -273,10 +254,26 @@ export function Dashboard() {
             {refreshMessage}
           </p>
         )}
+        {savedState.error && (
+          <div
+            className="notice flex flex-wrap items-center justify-between gap-3"
+            role="alert"
+          >
+            <span>{savedState.error}</span>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => void savedState.refresh()}
+            >
+              Coba muat simpanan
+            </button>
+          </div>
+        )}
         {storageError && (
           <p className="notice" role="status">
-            Penyimpanan browser tidak tersedia. Formasi tersimpan hanya bertahan
-            selama halaman ini dibuka.
+            {savedState.account
+              ? "Penyimpanan lokal browser tidak dapat diperbarui. Simpanan terhubung tetap berada di database."
+              : "Penyimpanan browser tidak tersedia. Formasi tersimpan hanya bertahan selama halaman ini dibuka."}
           </p>
         )}
         {response?.meta.stale && (
@@ -619,6 +616,7 @@ export function Dashboard() {
                             }
                             aria-label={`${saved.includes(row.id) ? "Hapus simpanan" : "Simpan"}: ${row.title}, ${row.location}`}
                             aria-pressed={saved.includes(row.id)}
+                            disabled={!savedState.ready || savedState.busy}
                             onClick={() => toggleSave(row.id)}
                           >
                             {saved.includes(row.id) ? "Tersimpan" : "Simpan"}
@@ -666,6 +664,7 @@ export function Dashboard() {
               key={`${selected.id}:${response?.meta.fetchedAt}`}
               formation={selected}
               saved={saved.includes(selected.id)}
+              saveDisabled={!savedState.ready || savedState.busy}
               onSave={() => toggleSave(selected.id)}
               onClose={closeDetail}
             />
@@ -690,7 +689,11 @@ export function Dashboard() {
           </a>
           .
         </p>
-        <span>Simpanan tersimpan di browser ini.</span>
+        <span>
+          {savedState.account
+            ? "Simpanan terhubung tersimpan di database."
+            : "Simpanan tersimpan di browser ini."}
+        </span>
         <a
           href="https://devbyte-mu.vercel.app/"
           target="_blank"

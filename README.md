@@ -1,6 +1,6 @@
 # Formasi Informatika
 
-Dashboard lokal untuk memantau formasi CPNS **Umum** dan **Lulusan Terbaik** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
+Dashboard untuk memantau formasi CPNS **Umum** dan **Lulusan Terbaik** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
 
 ## Menjalankan
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Buka <http://localhost:3000>. Koneksi internet diperlukan untuk mengambil data SSCASN. Tidak perlu API key atau konfigurasi `.env`.
+Buka <http://localhost:3000>. Koneksi internet diperlukan untuk mengambil data SSCASN. Pengambilan data SSCASN tidak memerlukan API key atau konfigurasi `.env`. Konfigurasi Neon tersedia untuk menyiapkan penyimpanan lintas perangkat.
 
 Untuk menjalankan hasil produksi:
 
@@ -27,10 +27,27 @@ npm start
 - Urutan bawaan Kebutuhan terbanyak; tersedia juga urutan instansi dan estimasi gaji tertinggi. Setiap halaman memuat 12 lowongan.
 - Ringkasan jumlah lowongan, total kursi kebutuhan, dan jumlah instansi sesuai filter.
 - Panel detail berisi estimasi gaji, kebutuhan, jenis formasi, pendidikan asli, uraian pekerjaan, rentang usia, serta persyaratan administrasi dan penanda wajib sesuai sumber.
-- Formasi tersimpan di `localStorage` browser. Tidak ada akun atau sinkronisasi antarperangkat.
+- Formasi dapat disimpan di browser, atau dihubungkan ke Neon lewat kode akses rahasia untuk dibuka dari perangkat lain. Pemindahan simpanan lokal memerlukan pilihan pengguna.
 - Logo instansi pada daftar dan panel detail dimuat langsung dari URL resmi SSCASN, tanpa menyimpan berkas gambar di proyek. Instansi yang belum terpetakan atau gambar yang gagal dimuat menampilkan inisial.
 - UI putih-biru; panel samping desktop selebar 560–620 piksel; dialog lapang di tablet dan layar penuh di ponsel, dengan navigasi keyboard dan Escape.
 - Status memuat, kosong, galat, coba kembali, dan penanda data lama.
+
+## Persiapan database Neon
+
+Panduan database, deployment, dan penggunaan kode akses ada di [docs/neon-setup.md](./docs/neon-setup.md). Isi `DATABASE_URL` menggunakan `.env.local` untuk lokal atau environment server Vercel untuk deployment, lalu jalankan:
+
+```bash
+npm run db:check
+npm run db:setup
+```
+
+`db:setup` membuat tabel pada schema `cpns` tanpa menghapus data. `npm run build` juga menjalankannya melalui `prebuild` jika `DATABASE_URL` tersedia, termasuk untuk branch database baru di Vercel. Tanpa konfigurasi database, dashboard tetap mendukung simpanan browser.
+
+Tombol **Hubungkan simpanan** di kanan atas membuka form pembuatan atau pemasukan kode akses. Kode baru memakai format `CPNS-` diikuti 8 karakter acak berupa huruf kapital A–Z dan angka 0–9, misalnya `CPNS-A1B2C3D4`. Kode berfungsi sebagai kunci rahasia dan hanya hash SHA-256 yang disimpan di database. Kode panjang yang sudah dibuat sebelumnya tetap dapat digunakan. Sesi tiap perangkat memakai token acak 256 bit, disimpan sebagai hash di database serta cookie HttpOnly, SameSite Strict, dan Secure pada produksi, berlaku 30 hari. ID simpanan yang ditampilkan bukan kredensial.
+
+Simpanan terhubung diperbarui saat halaman dimuat, saat tab mendapat fokus kembali, atau lewat **Muat ulang simpanan**. Tidak ada polling atau pembaruan realtime. Simpan/Hapus diproses per formasi dan dibatasi 1.000 formasi per simpanan. Keluar hanya mencabut sesi perangkat tersebut. Kode baru hanya ditampilkan selama halaman pembuatannya masih terbuka; kode yang hilang tidak dapat dipulihkan melalui email. Siapa pun yang memegang kode dapat membuka dan mengubah simpanan tersebut.
+
+API `/api/simpanan` menggunakan sesi dari cookie untuk menentukan pemilik, bukan ID dari body atau URL. Mutasi memerlukan origin yang sama, ukuran body dibatasi 1 MiB, dan query memakai parameter. Batas 10 pembuatan serta 30 percobaan koneksi per IP per 10 menit, dan 300 perubahan per akun per 10 menit, disimpan di database agar berlaku antarproses Vercel. IP memakai header proxy Vercel; deployment dengan proxy lain perlu menyesuaikan sumber IP tepercaya.
 
 ## Sumber dan pembaruan
 
@@ -45,6 +62,10 @@ Browser hanya menghubungi route Next.js:
 ```text
 GET /api/formasi
 GET /api/formasi/:id
+GET /api/simpanan
+POST /api/simpanan/akun
+PUT /api/simpanan
+DELETE /api/simpanan
 ```
 
 Server mengambil data sumber, menyaring CPNS dan jurusan yang cocok, lalu mengirim ringkasan. Persyaratan dan deskripsi lengkap diminta saat detail dibuka. Tag HTML dari sumber dikonversi menjadi teks, bukan dieksekusi.
