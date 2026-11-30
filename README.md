@@ -2,6 +2,28 @@
 
 Dashboard untuk memantau formasi CPNS **Umum** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
 
+## Tech stack
+
+Versi paket berikut mengacu pada [package-lock.json](./package-lock.json). Daftar dependensi dan perintah proyek tersedia di [package.json](./package.json).
+
+| Bagian             | Teknologi                             | Penggunaan dalam proyek                                                                                                                                                           |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework aplikasi | Next.js 16.4.6 dengan App Router      | Menyediakan halaman dashboard dan Route Handlers untuk API formasi serta simpanan dalam satu proyek.                                                                              |
+| Antarmuka          | React 19.3.1 dan React DOM 19.3.1     | Menyusun komponen dashboard, mengelola filter, pencarian, pagination, panel detail, dan dialog kode akses.                                                                        |
+| Bahasa             | TypeScript 5.9.3                      | Mendefinisikan tipe data formasi, persyaratan, respons API, dan simpanan. Pemeriksaan tipe memakai mode `strict`.                                                                 |
+| Styling            | Tailwind CSS 4.3.5 dan plugin PostCSS | Mengatur tampilan putih-biru, layout responsif, ukuran panel, serta status hover, fokus, dan tombol nonaktif. Token warna dan CSS dasar berada di `src/app/globals.css`.          |
+| Runtime            | Node.js 20.9 atau lebih baru          | Menjalankan Next.js, API server, script database, serta fungsi kriptografi bawaan untuk kode akses, hash, dan token sesi.                                                         |
+| Database           | Neon PostgreSQL                       | Menyimpan akun berdasarkan hash kode akses, formasi tersimpan, sesi perangkat, dan batas percobaan akses. Struktur tabel dikelola melalui migrasi SQL pada `db/migrations/`.      |
+| Akses database     | `@neondatabase/serverless` 1.2.2      | Mengirim query SQL berparameter melalui HTTP dari server Next.js ke Neon. Modul database dilindungi dengan `server-only`; koneksi dibaca dari `DATABASE_URL`.                     |
+| Pengolahan konten  | `html-to-text` 9.0.5                  | Mengubah HTML dari SSCASN menjadi teks untuk deskripsi pekerjaan, pendidikan, dan persyaratan administrasi sebelum ditampilkan.                                                   |
+| Pengujian unit     | Node.js Test Runner dan `tsx` 4.23.15 | Menjalankan tes TypeScript untuk normalisasi data, penyaringan formasi, cache sumber, dan kode akses melalui `npm test`.                                                          |
+| Pengujian browser  | Playwright 1.65.1                     | Memeriksa alur filter, urutan, pagination, simpanan, detail, kondisi gagal, tampilan ponsel, dan navigasi keyboard melalui `npm run test:e2e`. Konfigurasi memakai Google Chrome. |
+| Deployment         | Vercel                                | Menjalankan aplikasi Next.js dan API server. Environment `DATABASE_URL` menghubungkan deployment ke Neon.                                                                         |
+
+Data formasi diambil oleh server Next.js menggunakan Fetch API, lalu dinormalisasi dan disimpan dalam cache memori selama 15 menit. Browser meminta data melalui API proyek agar daftar dan detail memakai penyaringan yang sama.
+
+Formasi yang disimpan tanpa menghubungkan kode akses berada di `localStorage` browser. Setelah kode akses dihubungkan, simpanan dibaca dan ditulis ke Neon, sementara sesi perangkat menggunakan cookie HttpOnly. Detail konfigurasi tersedia di [panduan Neon](./docs/neon-setup.md).
+
 ## Menjalankan
 
 Butuh Node.js 20.9 atau lebih baru. Node.js 22 disarankan.
