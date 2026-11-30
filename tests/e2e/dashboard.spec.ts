@@ -15,7 +15,7 @@ const data: FormationSummary[] = Array.from({ length: 25 }, (_, index) => ({
   agency: index % 2 ? "Instansi Uji B" : "Instansi Uji A",
   title: `JABATAN PENGUJIAN ${String(index).padStart(2, "0")}`,
   location: index % 2 ? "Jakarta" : "Bandung",
-  type: index === 1 ? "LULUSAN TERBAIK" : "UMUM",
+  type: "UMUM",
   quota: index + 1,
   salaryMin: index === 0 ? null : 5_000_000,
   salaryMax: index === 0 ? null : 6_000_000 + index * 1_000_000,
@@ -67,8 +67,8 @@ test("filter, urutan, pagination, favorit persisten, detail, dan keyboard", asyn
     .getByLabel("Instansi", { exact: true })
     .selectOption("Instansi Uji B");
   await page
-    .getByLabel("Jenis formasi", { exact: true })
-    .selectOption("LULUSAN TERBAIK");
+    .getByLabel("Cari jabatan, instansi, atau penempatan")
+    .fill("PENGUJIAN 01");
   await expect(page.getByText("1 lowongan ditemukan")).toBeVisible();
   await page.getByRole("button", { name: "Reset filter", exact: true }).click();
   await page.getByLabel("Batas atas estimasi gaji").selectOption("15000000");
@@ -126,16 +126,19 @@ test("filter, urutan, pagination, favorit persisten, detail, dan keyboard", asyn
   expect(errors).toEqual([]);
 });
 
-test("detail lebih lebar dan dropdown hanya memuat dua jenis formasi", async ({
+test("detail lebih lebar, hanya formasi Umum, dan tanpa filter jenis formasi", async ({
   page,
 }) => {
   await mockSource(page);
   await page.goto("/");
-  await expect(page.locator("#type option")).toHaveText([
-    "Semua jenis",
-    "Umum",
-    "Lulusan Terbaik",
-  ]);
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Jenis formasi" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".formation-type")).toHaveText(
+    Array(12).fill("Umum"),
+  );
+  await expect(page.getByText(/Lulusan Terbaik/i)).toHaveCount(0);
   await page.locator(".job-link").first().click();
   const panel = page.locator(".detail-panel");
   await expect(panel).toBeVisible();

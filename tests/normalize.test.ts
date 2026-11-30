@@ -108,12 +108,14 @@ test("ID ganda tidak menggandakan jumlah lowongan dan kuota", () => {
   assert.equal(parseSource({ error: false, data: [row, row] }).length, 1);
 });
 
-test("hanya Umum dan Lulusan Terbaik yang boleh masuk daftar, detail, dan ringkasan", () => {
+test("hanya Umum yang boleh masuk daftar, detail, dan ringkasan", () => {
   const data = parseSource({
     error: false,
     data: [
       row,
-      { ...row, id: "best", jenis_formasi: "  lulusan   terbaik " },
+      { ...row, id: "ordinary", jenis_formasi: "  umum " },
+      { ...row, id: "best", jenis_formasi: "LULUSAN TERBAIK", jumlah: 999 },
+      { ...row, id: "best-spaced", jenis_formasi: "  lulusan   terbaik " },
       { ...row, id: "disability", jenis_formasi: "PENYANDANG DISABILITAS" },
       { ...row, id: "papua", jenis_formasi: "PUTRA/PUTRI PAPUA" },
       { ...row, id: "unknown", jenis_formasi: "JENIS BARU" },
@@ -122,11 +124,15 @@ test("hanya Umum dan Lulusan Terbaik yang boleh masuk daftar, detail, dan ringka
   });
   assert.deepEqual(
     data.map((item) => item.id),
-    ["test-formation", "best"],
+    ["test-formation", "ordinary"],
   );
   assert.deepEqual(
     data.map((item) => item.type),
-    ["UMUM", "LULUSAN TERBAIK"],
+    ["UMUM", "UMUM"],
+  );
+  assert.equal(
+    data.reduce((sum, item) => sum + (item.quota ?? 0), 0),
+    0,
   );
 });
 

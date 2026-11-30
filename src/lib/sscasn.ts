@@ -13,9 +13,9 @@ type Cache = {
   retryAt: number;
 };
 const globalCache = globalThis as typeof globalThis & {
-  sscasnSupportedFormationsCache?: Cache;
+  sscasnUmumFormationsCache?: Cache;
 };
-const cache = (globalCache.sscasnSupportedFormationsCache ??= { retryAt: 0 });
+const cache = (globalCache.sscasnUmumFormationsCache ??= { retryAt: 0 });
 
 async function download(): Promise<Snapshot> {
   const response = await fetch(API_URL, {

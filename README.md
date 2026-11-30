@@ -1,6 +1,6 @@
 # Formasi Informatika
 
-Dashboard untuk memantau formasi CPNS **Umum** dan **Lulusan Terbaik** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
+Dashboard untuk memantau formasi CPNS **Umum** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
 
 ## Menjalankan
 
@@ -23,7 +23,7 @@ npm start
 ## Yang tersedia
 
 - Pencarian jabatan, instansi, dan penempatan.
-- Filter dua jurusan, tahun seleksi, instansi, jenis formasi, dan batas atas estimasi gaji.
+- Filter dua jurusan, tahun seleksi, instansi, dan batas atas estimasi gaji. Semua hasil merupakan formasi Umum sehingga tidak ada filter jenis formasi.
 - Urutan bawaan Kebutuhan terbanyak; tersedia juga urutan instansi dan estimasi gaji tertinggi. Setiap halaman memuat 12 lowongan.
 - Ringkasan jumlah lowongan, total kursi kebutuhan, dan jumlah instansi sesuai filter.
 - Panel detail berisi estimasi gaji, kebutuhan, jenis formasi, pendidikan asli, uraian pekerjaan, rentang usia, serta persyaratan administrasi dan penanda wajib sesuai sumber.
@@ -70,7 +70,7 @@ DELETE /api/simpanan
 
 Server mengambil data sumber, menyaring CPNS dan jurusan yang cocok, lalu mengirim ringkasan. Persyaratan dan deskripsi lengkap diminta saat detail dibuka. Tag HTML dari sumber dikonversi menjadi teks, bukan dieksekusi.
 
-Jenis formasi selain `UMUM` dan `LULUSAN TERBAIK` disingkirkan saat normalisasi di server, termasuk disabilitas, putra/putri Papua, serta jenis yang tidak dikenal. Karena sumber yang dipakai bersama sudah dibatasi, jenis tersebut tidak ikut dihitung dalam ringkasan atau muncul melalui endpoint detail.
+Jenis formasi selain `UMUM` disingkirkan saat normalisasi di server, termasuk Lulusan Terbaik, disabilitas, putra/putri Papua, serta jenis yang tidak dikenal. Karena sumber yang dipakai bersama sudah dibatasi, jenis tersebut tidak ikut dihitung dalam ringkasan atau muncul melalui endpoint detail. Simpanan lama untuk jenis yang sudah tidak didukung tidak ditampilkan; data simpanannya tidak dihapus dari browser atau database.
 
 Ketentuan STR tambahan pada tampilan portal tetap disertakan jika sumber menandainya. Aturan ini diverifikasi dari JavaScript resmi pada 30 November 2026 dan perlu diperiksa kembali bila portal berubah; lokasinya ada di `portalRequirements` pada `src/lib/normalize.ts`.
 
@@ -82,7 +82,7 @@ Cache berada di memori proses Node.js selama 15 menit, dengan satu unduhan bersa
 2. Browser meminta `GET /api/formasi` pada server Next.js.
 3. Bila cache belum berumur 15 menit, server mengembalikan snapshot yang sama tanpa mengunduh ulang SSCASN. UI menjelaskan bahwa data masih berasal dari pemeriksaan sebelumnya dan menampilkan kapan sumber dapat diperiksa lagi.
 4. Bila cache kosong atau kedaluwarsa dan tidak sedang dalam jeda kegagalan, server mengambil API SSCASN. Permintaan bersamaan memakai satu unduhan yang sama.
-5. Respons divalidasi, disaring ke CPNS, dua jurusan yang cocok, serta Umum/Lulusan Terbaik. Snapshot dan waktu pemeriksaan baru disimpan di memori.
+5. Respons divalidasi, disaring ke CPNS, dua jurusan yang cocok, serta formasi Umum. Snapshot dan waktu pemeriksaan baru disimpan di memori.
 6. Browser mengganti daftar dan ringkasan, mempertahankan filter/simpanan, serta memperbarui detail yang masih tersedia. Formasi terpilih ditutup bila sudah tidak ada.
 7. Bila sumber gagal, snapshot lama diberi label; bila belum ada snapshot sama sekali, tampilkan galat dan tombol coba kembali. Percobaan ke sumber diberi jeda satu menit.
 

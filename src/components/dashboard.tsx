@@ -19,14 +19,13 @@ import {
   formationTypeLabel,
   salaryRange,
 } from "@/lib/format";
-import { DEGREES, FORMATION_TYPES, type FormationsResponse } from "@/lib/types";
+import { DEGREES, type FormationsResponse } from "@/lib/types";
 
 const PAGE_SIZE = 12;
 const EMPTY_FILTERS = {
   q: "",
   degree: "",
   agency: "",
-  type: "",
   year: "",
   salary: "",
   sort: "quota",
@@ -137,7 +136,6 @@ export function Dashboard() {
           (!filters.degree ||
             row.degrees.some((degree) => degree === filters.degree)) &&
           (!filters.agency || row.agency === filters.agency) &&
-          (!filters.type || row.type === filters.type) &&
           (!filters.year || String(row.year) === filters.year) &&
           (!filters.salary ||
             (row.salaryMax ?? row.salaryMin ?? -1) >= Number(filters.salary)) &&
@@ -221,7 +219,7 @@ export function Dashboard() {
             <p className="intro-copy">
               Khusus <strong>S-1 Teknik Informatika</strong> dan{" "}
               <strong>S-1 Informatika</strong>.<br />
-              Pilihan formasi Umum dan Lulusan Terbaik, dalam satu tempat.
+              Hanya formasi Umum yang ditampilkan.
             </p>
           </div>
           <div className="source-box">
@@ -388,7 +386,7 @@ export function Dashboard() {
                 ))}
               </select>
             </div>
-            <div className="field">
+            <div className="field sm:col-span-2">
               <label htmlFor="agency">Instansi</label>
               <select
                 id="agency"
@@ -398,21 +396,6 @@ export function Dashboard() {
                 <option value="">Semua instansi</option>
                 {agencies.map((agency) => (
                   <option key={agency}>{agency}</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="type">Jenis formasi</label>
-              <select
-                id="type"
-                value={filters.type}
-                onChange={(e) => changeFilter("type", e.target.value)}
-              >
-                <option value="">Semua jenis</option>
-                {FORMATION_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {formationTypeLabel(type)}
-                  </option>
                 ))}
               </select>
             </div>

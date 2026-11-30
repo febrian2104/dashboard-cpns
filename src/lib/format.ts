@@ -40,9 +40,5 @@ export function degreeLabel(value: string) {
 }
 
 export function formationTypeLabel(value: string) {
-  return value === "UMUM"
-    ? "Umum"
-    : value === "LULUSAN TERBAIK"
-      ? "Lulusan Terbaik"
-      : value;
+  return value === "UMUM" ? "Umum" : value;
 }

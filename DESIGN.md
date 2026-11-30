@@ -15,6 +15,6 @@ Pilihan terbaru pengguna: tampilan putih dan biru menggunakan Tailwind CSS, tabe
 - Perangkat kecil: tabel berubah menjadi baris vertikal berlabel; detail menjadi dialog hingga 760 piksel pada tablet dan layar penuh pada ponsel, dapat ditutup dengan Escape dan tombol Tutup.
 - Motif: penekanan tipografis pada nama jurusan dan angka kebutuhan, dengan garis pemisah tabel yang konsisten.
 - Data: angka hanya dihitung dari sumber SSCASN, gaji disebut estimasi, data kosong ditandai, waktu pemeriksaan dan status cache terlihat.
-- Jenis formasi: hanya Umum dan Lulusan Terbaik, disaring pada server sehingga daftar, ringkasan, detail, dan favorit memakai cakupan yang sama.
+- Jenis formasi: hanya Umum, disaring pada server sehingga daftar, ringkasan, detail, dan favorit memakai cakupan yang sama. Filter jenis formasi dihapus karena hanya ada satu pilihan; bidang Instansi memakai ruang yang tersedia agar nama panjang lebih mudah dibaca.
 - Tailwind: utility class untuk komposisi, warna, tipografi, breakpoint, dan status; CSS dasar hanya untuk semantik, tabel ponsel, chevron, serta dialog native.
 - Logo instansi: gambar dimuat langsung oleh browser dari URL resmi SSCASN, tanpa menyimpan berkas gambar di proyek atau melalui cache optimasi server Next.js. Logo tampil di samping nama instansi pada tabel serta detail. Ukuran tetap menjaga stabilitas layout; inisial digunakan bila logo belum tersedia atau gagal dimuat. Nama instansi tetap terbaca dan menjadi identitas utama.

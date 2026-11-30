@@ -1,6 +1,6 @@
 export const DEGREES = ["S-1 TEKNIK INFORMATIKA", "S-1 INFORMATIKA"] as const;
 export type Degree = (typeof DEGREES)[number];
-export const FORMATION_TYPES = ["UMUM", "LULUSAN TERBAIK"] as const;
+export const FORMATION_TYPES = ["UMUM"] as const;
 
 export interface Requirement {
   id: string;
