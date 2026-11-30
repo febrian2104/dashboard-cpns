@@ -24,10 +24,11 @@ npm start
 
 - Pencarian jabatan, instansi, dan penempatan.
 - Filter dua jurusan, tahun seleksi, instansi, jenis formasi, dan batas atas estimasi gaji.
-- Pengurutan menurut instansi, jumlah kebutuhan, atau estimasi gaji tertinggi; 12 lowongan per halaman.
+- Urutan bawaan Kebutuhan terbanyak; tersedia juga urutan instansi dan estimasi gaji tertinggi. Setiap halaman memuat 12 lowongan.
 - Ringkasan jumlah lowongan, total kursi kebutuhan, dan jumlah instansi sesuai filter.
 - Panel detail berisi estimasi gaji, kebutuhan, jenis formasi, pendidikan asli, uraian pekerjaan, rentang usia, serta persyaratan administrasi dan penanda wajib sesuai sumber.
 - Formasi tersimpan di `localStorage` browser. Tidak ada akun atau sinkronisasi antarperangkat.
+- Logo instansi pada daftar dan panel detail dimuat langsung dari URL resmi SSCASN, tanpa menyimpan berkas gambar di proyek. Instansi yang belum terpetakan atau gambar yang gagal dimuat menampilkan inisial.
 - UI putih-biru; panel samping desktop selebar 560–620 piksel; dialog lapang di tablet dan layar penuh di ponsel, dengan navigasi keyboard dan Escape.
 - Status memuat, kosong, galat, coba kembali, dan penanda data lama.
 
@@ -69,6 +70,12 @@ Tombol tidak selalu menghubungi SSCASN pada setiap klik dan tidak memaksa melewa
 Endpoint ini digunakan portal SSCASN dan belum ditemukan dokumentasi kontrak API publik. Struktur dan ketersediaannya dapat berubah. Waktu yang ditampilkan adalah waktu dashboard memeriksa sumber, bukan tanggal perubahan formasi. API ini tidak menyediakan jadwal pendaftaran; dashboard tidak menyatakan suatu lowongan sedang menerima pendaftaran.
 
 Penulisan `S1`, `S-1`, dan kapitalisasi dinormalkan; nama program studi lain tidak dianggap setara. Satu lowongan yang menerima kedua jurusan dihitung satu kali. Gaji yang kosong tidak diubah menjadi nol. Rentang penghasilan adalah **estimasi yang dicantumkan SSCASN**, bukan jaminan penghasilan bersih.
+
+## Logo instansi
+
+Registry logo ada di `src/lib/agency-logos.ts`. Browser memuat gambar langsung dari `https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/`. Folder `public/agency-logos/` hanya berisi `sources.json`, catatan URL sumber dan checksum pada saat verifikasi; tidak ada berkas gambar di folder tersebut. Nama dicocokkan secara tepat setelah normalisasi kapitalisasi/pemisah, serta alias yang dinyatakan dalam registry; pencocokan sebagian tidak digunakan agar logo instansi lain tidak tertukar.
+
+Logo mencakup 24 instansi pada registry pengadaan nasional SSCASN yang diperiksa 30 November 2026. Untuk instansi baru yang belum terpetakan, tambahkan nama instansi dan nama berkas pada registry berdasarkan sumber resmi. Logo tampil sebagai pelengkap nama instansi, dengan dimensi tetap. Komponen memakai `unoptimized` sehingga Next.js tidak mengunduh atau menyimpan salinan optimasi di server; browser tetap dapat menggunakan cache HTTP. Ketersediaan gambar bergantung pada SSCASN, dan kegagalan memuat akan menampilkan inisial.
 
 ## Verifikasi
 

@@ -274,7 +274,12 @@ test("detail gagal dapat dicoba kembali dan data yang kosong diberi label", asyn
     });
   });
   await page.goto("/");
-  await page.locator(".job-link").first().click();
+  await page
+    .getByLabel("Cari jabatan, instansi, atau penempatan")
+    .fill("JABATAN PENGUJIAN 00");
+  await page
+    .getByRole("button", { name: "JABATAN PENGUJIAN 00", exact: true })
+    .click();
   await expect(page.getByText("Detail pengujian gagal.")).toBeVisible();
   failed = false;
   await page.getByRole("button", { name: "Coba muat detail" }).click();
@@ -283,4 +288,66 @@ test("detail gagal dapat dicoba kembali dan data yang kosong diberi label", asyn
   );
   await page.getByRole("button", { name: "Tutup detail formasi" }).click();
   await expect(page.locator(".detail-panel")).toHaveCount(0);
+});
+
+test("logo instansi tampil, nama tetap terbaca, dan inisial menggantikan gambar yang gagal", async ({
+  page,
+}) => {
+  const logoUrl =
+    "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_gizi_nasional_bgn.webp";
+  await page.route(logoUrl, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect width="28" height="28" fill="blue"/></svg>',
+    }),
+  );
+  const brandedRows = [
+    { ...data[0], agency: "Badan Gizi Nasional" },
+    { ...data[1], agency: "Instansi Baru" },
+  ];
+  await page.route("**/api/formasi", (route) =>
+    route.fulfill({ json: { data: brandedRows, meta } }),
+  );
+  await page.route("**/api/formasi/*", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          ...brandedRows[0],
+          education: "S-1 TEKNIK INFORMATIKA",
+          description: null,
+          requirements: [],
+          ageMin: null,
+          ageMax: null,
+        },
+        meta,
+      },
+    }),
+  );
+  await page.goto("/");
+  const agencyRow = page
+    .locator("tbody tr")
+    .filter({ hasText: "Badan Gizi Nasional" });
+  const logo = page.locator(".job-cell .agency-logo img");
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toHaveAttribute("src", logoUrl);
+  await expect
+    .poll(() =>
+      logo.evaluate(
+        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+  await expect(agencyRow.locator(".agency-name")).toHaveText(
+    "Badan Gizi Nasional",
+  );
+  await expect(page.locator(".job-cell .agency-initials")).toHaveText("IB");
+  await agencyRow.locator(".job-link").click();
+  await expect(page.locator(".detail-panel .agency-logo img")).toBeVisible();
+  await page.getByRole("button", { name: "Tutup detail formasi" }).click();
+  await page.route(logoUrl, (route) => route.abort());
+  await page.reload();
+  await expect(agencyRow.locator(".agency-initials")).toHaveText("BGN");
+  await expect(agencyRow.locator(".agency-name")).toHaveText(
+    "Badan Gizi Nasional",
+  );
 });

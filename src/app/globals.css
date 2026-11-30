@@ -274,7 +274,7 @@
     @apply min-h-11 bg-transparent p-0 text-left text-base leading-6 font-semibold text-slate-900 hover:text-brand-700 hover:underline;
   }
   .agency-name {
-    @apply mt-1.5 text-sm text-slate-600;
+    @apply min-w-0 text-sm text-slate-600;
   }
   .row-degrees {
     @apply mt-3 flex flex-wrap gap-1.5 text-xs leading-5 text-brand-800;
@@ -374,9 +374,6 @@
   .detail-scroll {
     @apply min-h-0 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 sm:py-7;
     scrollbar-width: thin;
-  }
-  .detail-agency {
-    @apply mb-3 text-sm font-semibold text-brand-700;
   }
   .detail-scroll h2 {
     @apply text-2xl leading-snug wrap-anywhere sm:text-[26px];

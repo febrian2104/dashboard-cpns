@@ -14,6 +14,7 @@ import {
   salaryRange,
 } from "@/lib/format";
 import type { DetailResponse, FormationSummary } from "@/lib/types";
+import { AgencyLogo } from "./agency-logo";
 
 export function DetailPanel({
   formation,
@@ -120,7 +121,12 @@ export function DetailPanel({
         </button>
       </div>
       <div className="detail-scroll">
-        <p className="detail-agency">{formation.agency}</p>
+        <div className="mb-4 flex min-w-0 items-center gap-3">
+          <AgencyLogo agency={formation.agency} size="large" />
+          <p className="min-w-0 text-sm font-semibold text-brand-700">
+            {formation.agency}
+          </p>
+        </div>
         <h2 id="detail-title">{formation.title}</h2>
         <p className="detail-location">{formation.location}</p>
         <div className="detail-actions">

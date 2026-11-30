@@ -1,0 +1,175 @@
+{
+  "sourcePage": "https://sscasn.bkn.go.id/daftar-formasi/",
+  "sourceRegistry": "https://sscasn.bkn.go.id/_astro/logos.CnnXZVhS.js",
+  "retrievedOn": "2026-11-30",
+  "logos": [
+    {
+      "agency": "Badan Gizi Nasional",
+      "file": "logo_badan_gizi_nasional_bgn.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_gizi_nasional_bgn.webp",
+      "bytes": 30476,
+      "sha256": "a64f6bd8b7fe72a7555ed18aa927ad67f34e0ab8f9f064d0f5851b84429b0df3"
+    },
+    {
+      "agency": "Badan Intelijen Negara",
+      "file": "logo_badan_intelijen_negara_bin.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_intelijen_negara_bin.webp",
+      "bytes": 21038,
+      "sha256": "03fc41e4565e483522d7264215a0b2a745ae01937bcc69ac014f6620226b87af"
+    },
+    {
+      "agency": "Badan Pemeriksa Keuangan",
+      "file": "logo_badan_pemeriksa_keuangan_bpk.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_pemeriksa_keuangan_bpk.webp",
+      "bytes": 28080,
+      "sha256": "abf5b2c86602385e823c460a07c056594a05bd68abac4b8e50fcc1397ddca41c"
+    },
+    {
+      "agency": "Badan Pengawasan Keuangan dan Pembangunan",
+      "file": "logo_badan_pengawasan_keuangan_dan_pembangunan_bpkp.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_pengawasan_keuangan_dan_pembangunan_bpkp.webp",
+      "bytes": 10946,
+      "sha256": "da35638533031aaa7c5b64727d5d7bdc7c4e03fb4432172f8341ac4cc0288d26"
+    },
+    {
+      "agency": "Badan Pusat Statistik",
+      "file": "logo_badan_pusat_statistik_bps.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_pusat_statistik_bps.webp",
+      "bytes": 11394,
+      "sha256": "8245430252db68a861013dcf1b177765bf0cae04ab7bb55a7ac1ce9138bbf88d"
+    },
+    {
+      "agency": "Badan Siber dan Sandi Negara",
+      "file": "logo_badan_siber_dan_sandi_negara_bssn.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_badan_siber_dan_sandi_negara_bssn.webp",
+      "bytes": 17216,
+      "sha256": "eb0cd144a13cffb83cc1a8ce994abe825492bdfbfd9081260144533f12f948ff"
+    },
+    {
+      "agency": "Kejaksaan Republik Indonesia",
+      "file": "logo_kejaksaan_agung_kejagung.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kejaksaan_agung_kejagung.webp",
+      "bytes": 17318,
+      "sha256": "493305dbe51135a3f1fb49a4ff0937388f34ed8f709daee4daf46b0ddf24eb2a"
+    },
+    {
+      "agency": "Kementerian Agama",
+      "file": "logo_kementerian_agama_kemenag.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_agama_kemenag.webp",
+      "bytes": 17134,
+      "sha256": "a1e3438252a139150a973d942aa9b1e8e5e0dc1d35d494553e5a9160c6708486"
+    },
+    {
+      "agency": "Kementerian Hak Asasi Manusia",
+      "file": "logo_kementerian_hak_asasi_manusia_kemenham.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_hak_asasi_manusia_kemenham.webp",
+      "bytes": 17340,
+      "sha256": "61c858cf0e646339223a4f19913d35a2c191e1b32de42729867c7a46ab29d796"
+    },
+    {
+      "agency": "Kementerian Hukum",
+      "file": "logo_kementerian_hukum_kemenkum.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_hukum_kemenkum.webp",
+      "bytes": 6570,
+      "sha256": "ab91aad1eb11faf7733d5561e37ed88e3c7131676469cd876a14e6ced997abd3"
+    },
+    {
+      "agency": "Kementerian Imigrasi dan Pemasyarakatan",
+      "file": "logo_kementerian_imigrasi_dan_pemasyarakatan_kemenimipas.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_imigrasi_dan_pemasyarakatan_kemenimipas.webp",
+      "bytes": 32134,
+      "sha256": "30bbcb9158b6767d59e9660465e03c9ecad69b8e2b5c67c7e101c33550eafc50"
+    },
+    {
+      "agency": "Kementerian Kehutanan",
+      "file": "logo_kementerian_kehutanan_kemenhut.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_kehutanan_kemenhut.webp",
+      "bytes": 11486,
+      "sha256": "e6b47fea2eb7e54ee7351d8e02e2a80b9020f493410502d5d602d57ae3746d47"
+    },
+    {
+      "agency": "Kementerian Kelautan dan Perikanan",
+      "file": "logo_kementerian_kelautan_dan_perikanan_kkp.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_kelautan_dan_perikanan_kkp.webp",
+      "bytes": 22960,
+      "sha256": "f003faf83251eb6531ae70df29511cf2c06ba88cb611602c52fdf7d2b1a4c7ba"
+    },
+    {
+      "agency": "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional",
+      "file": "logo_kementerian_kependudukan_dan_pembangunan_keluarga_kemendukbangga.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_kependudukan_dan_pembangunan_keluarga_kemendukbangga.webp",
+      "bytes": 19048,
+      "sha256": "bfa868a23ed4212cb20c6df893aebea9e97d9ba2657135e38ad10c4e391093bf"
+    },
+    {
+      "agency": "Kementerian Kesehatan",
+      "file": "logo_kementerian_kesehatan_kemenkes.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_kesehatan_kemenkes.webp",
+      "bytes": 11242,
+      "sha256": "e80cd5eb6f977fd6a536bbf948cc00f7a024bbbdd4dd9888959f9a2cb4d6fb54"
+    },
+    {
+      "agency": "Kementerian Keuangan",
+      "file": "logo_kementerian_keuangan_kemenkeu.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_keuangan_kemenkeu.webp",
+      "bytes": 23754,
+      "sha256": "2bf41ef0e7eb362b39752d05f3642258d0554ee47d9443c3494262d688480e87"
+    },
+    {
+      "agency": "Kementerian Koperasi",
+      "file": "logo_kementerian_koperasi_kemenkop.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_koperasi_kemenkop.webp",
+      "bytes": 12806,
+      "sha256": "e394e0720293a756f0b2415e36e5de2793c4b45fb340563bbc08f7af51890c44"
+    },
+    {
+      "agency": "Kementerian Luar Negeri",
+      "file": "logo_kementerian_luar_negeri_kemlu.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_luar_negeri_kemlu.webp",
+      "bytes": 34646,
+      "sha256": "f156b5262e1f3af126d113cdd48274a0a1f0f956023168dd9611908f2ceeffac"
+    },
+    {
+      "agency": "Kementerian Pemuda dan Olahraga",
+      "file": "logo_kementerian_pemuda_dan_olahraga_kemenpora.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_pemuda_dan_olahraga_kemenpora.webp",
+      "bytes": 9984,
+      "sha256": "79e4f60555bacb7bc6c0506720c8f240a7cb128579f7e7675f313c05909e9fe8"
+    },
+    {
+      "agency": "Kementerian Pendidikan Dasar dan Menengah",
+      "file": "logo_kementerian_pendidikan_dasar_dan_menengah_kemendikdasmen.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_pendidikan_dasar_dan_menengah_kemendikdasmen.webp",
+      "bytes": 20784,
+      "sha256": "851c338c05b63180eb6a91ef1d4dca7739804e7ad78171fbbfc5d85ac10bee0c"
+    },
+    {
+      "agency": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+      "file": "logo_kementerian_pendidikan_tinggi_sains_dan_teknologi_kemdiktisaintek.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_pendidikan_tinggi_sains_dan_teknologi_kemdiktisaintek.webp",
+      "bytes": 20784,
+      "sha256": "851c338c05b63180eb6a91ef1d4dca7739804e7ad78171fbbfc5d85ac10bee0c"
+    },
+    {
+      "agency": "Kementerian Pertanian",
+      "file": "logo_kementerian_pertanian_kementan.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kementerian_pertanian_kementan.webp",
+      "bytes": 12004,
+      "sha256": "ec34a8a39fbd3072ef20ae04234dc7403e963e3b2c3ee1706b6ff5dd23266a2d"
+    },
+    {
+      "agency": "Kepolisian Negara",
+      "file": "logo_kepolisian_negara_republik_indonesia_polri.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_kepolisian_negara_republik_indonesia_polri.webp",
+      "bytes": 40874,
+      "sha256": "643eca93f52d0895522a36f283de0fb3518ac360a743d38345ee2b9348b2526f"
+    },
+    {
+      "agency": "Mahkamah Agung RI",
+      "file": "logo_mahkamah_agung_ma.webp",
+      "source": "https://sscasn.bkn.go.id/assets/logo/casn_phtc_2026/logo_mahkamah_agung_ma.webp",
+      "bytes": 26116,
+      "sha256": "38f92bcaa8a5984859e367e7b9230bfbfe9cff6e48aacffc46cd70791431c089"
+    }
+  ]
+}

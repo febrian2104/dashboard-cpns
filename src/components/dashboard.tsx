@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { DetailPanel } from "./detail-panel";
+import { AgencyLogo } from "./agency-logo";
 import {
   checkedAt,
   degreeLabel,
@@ -27,7 +28,7 @@ const EMPTY_FILTERS = {
   type: "",
   year: "",
   salary: "",
-  sort: "agency",
+  sort: "quota",
 };
 type Filters = typeof EMPTY_FILTERS;
 
@@ -344,7 +345,7 @@ export function Dashboard() {
             <button
               className="text-button"
               onClick={resetFilters}
-              disabled={!activeFilters && filters.sort === "agency"}
+              disabled={!activeFilters && filters.sort === EMPTY_FILTERS.sort}
             >
               Reset filter
             </button>
@@ -578,7 +579,10 @@ export function Dashboard() {
                           >
                             {row.title}
                           </button>
-                          <p className="agency-name">{row.agency}</p>
+                          <div className="mt-2 flex min-w-0 items-center gap-2.5">
+                            <AgencyLogo agency={row.agency} />
+                            <p className="agency-name">{row.agency}</p>
+                          </div>
                           <div className="row-degrees">
                             {row.degrees.map((degree) => (
                               <span key={degree}>{degreeLabel(degree)}</span>

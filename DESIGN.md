@@ -16,3 +16,4 @@ Pilihan terbaru pengguna: tampilan putih dan biru menggunakan Tailwind CSS, tabe
 - Data: angka hanya dihitung dari sumber SSCASN, gaji disebut estimasi, data kosong ditandai, waktu pemeriksaan dan status cache terlihat.
 - Jenis formasi: hanya Umum dan Lulusan Terbaik, disaring pada server sehingga daftar, ringkasan, detail, dan favorit memakai cakupan yang sama.
 - Tailwind: utility class untuk komposisi, warna, tipografi, breakpoint, dan status; CSS dasar hanya untuk semantik, tabel ponsel, chevron, serta dialog native.
+- Logo instansi: gambar dimuat langsung oleh browser dari URL resmi SSCASN, tanpa menyimpan berkas gambar di proyek atau melalui cache optimasi server Next.js. Logo tampil di samping nama instansi pada tabel serta detail. Ukuran tetap menjaga stabilitas layout; inisial digunakan bila logo belum tersedia atau gagal dimuat. Nama instansi tetap terbaca dan menjadi identitas utama.
