@@ -1,0 +1,84 @@
+# Formasi Informatika
+
+Dashboard lokal untuk memantau formasi CPNS **Umum** dan **Lulusan Terbaik** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
+
+## Menjalankan
+
+Butuh Node.js 20.9 atau lebih baru. Node.js 22 disarankan.
+
+```bash
+npm ci
+npm run dev
+```
+
+Buka <http://localhost:3000>. Koneksi internet diperlukan untuk mengambil data SSCASN. Tidak perlu API key atau konfigurasi `.env`.
+
+Untuk menjalankan hasil produksi:
+
+```bash
+npm run build
+npm start
+```
+
+## Yang tersedia
+
+- Pencarian jabatan, instansi, dan penempatan.
+- Filter dua jurusan, tahun seleksi, instansi, jenis formasi, dan batas atas estimasi gaji.
+- Pengurutan menurut instansi, jumlah kebutuhan, atau estimasi gaji tertinggi; 12 lowongan per halaman.
+- Ringkasan jumlah lowongan, total kursi kebutuhan, dan jumlah instansi sesuai filter.
+- Panel detail berisi estimasi gaji, kebutuhan, jenis formasi, pendidikan asli, uraian pekerjaan, rentang usia, serta persyaratan administrasi dan penanda wajib sesuai sumber.
+- Formasi tersimpan di `localStorage` browser. Tidak ada akun atau sinkronisasi antarperangkat.
+- UI putih-biru; panel samping desktop selebar 560–620 piksel; dialog lapang di tablet dan layar penuh di ponsel, dengan navigasi keyboard dan Escape.
+- Status memuat, kosong, galat, coba kembali, dan penanda data lama.
+
+## Sumber dan pembaruan
+
+Sumber: [SSCASN BKN](https://sscasn.bkn.go.id/daftar-formasi/). Endpoint yang ditemukan pada JavaScript halaman tersebut:
+
+```text
+GET https://api-rekrutmen.bkn.go.id/portal/api/spf
+```
+
+Browser hanya menghubungi route Next.js:
+
+```text
+GET /api/formasi
+GET /api/formasi/:id
+```
+
+Server mengambil data sumber, menyaring CPNS dan jurusan yang cocok, lalu mengirim ringkasan. Persyaratan dan deskripsi lengkap diminta saat detail dibuka. Tag HTML dari sumber dikonversi menjadi teks, bukan dieksekusi.
+
+Jenis formasi selain `UMUM` dan `LULUSAN TERBAIK` disingkirkan saat normalisasi di server, termasuk disabilitas, putra/putri Papua, serta jenis yang tidak dikenal. Karena sumber yang dipakai bersama sudah dibatasi, jenis tersebut tidak ikut dihitung dalam ringkasan atau muncul melalui endpoint detail.
+
+Ketentuan STR tambahan pada tampilan portal tetap disertakan jika sumber menandainya. Aturan ini diverifikasi dari JavaScript resmi pada 30 November 2026 dan perlu diperiksa kembali bila portal berubah; lokasinya ada di `portalRequirements` pada `src/lib/normalize.ts`.
+
+Cache berada di memori proses Node.js selama 15 menit, dengan satu unduhan bersama untuk permintaan bersamaan. Pembaruan dijalankan saat ada permintaan setelah cache kedaluwarsa; **tidak ada jadwal latar belakang atau notifikasi**. Jika pembaruan gagal, snapshot terakhir tetap dapat dibaca dengan label data lama dan percobaan berikutnya diberi jeda satu menit. Cache hilang jika proses dimulai ulang dan tidak dibagikan antarproses/server.
+
+### Alur tombol Periksa pembaruan
+
+1. Tombol dinonaktifkan sementara dan menampilkan `Memeriksa…`. Daftar sebelumnya tetap terlihat.
+2. Browser meminta `GET /api/formasi` pada server Next.js.
+3. Bila cache belum berumur 15 menit, server mengembalikan snapshot yang sama tanpa mengunduh ulang SSCASN. UI menjelaskan bahwa data masih berasal dari pemeriksaan sebelumnya dan menampilkan kapan sumber dapat diperiksa lagi.
+4. Bila cache kosong atau kedaluwarsa dan tidak sedang dalam jeda kegagalan, server mengambil API SSCASN. Permintaan bersamaan memakai satu unduhan yang sama.
+5. Respons divalidasi, disaring ke CPNS, dua jurusan yang cocok, serta Umum/Lulusan Terbaik. Snapshot dan waktu pemeriksaan baru disimpan di memori.
+6. Browser mengganti daftar dan ringkasan, mempertahankan filter/simpanan, serta memperbarui detail yang masih tersedia. Formasi terpilih ditutup bila sudah tidak ada.
+7. Bila sumber gagal, snapshot lama diberi label; bila belum ada snapshot sama sekali, tampilkan galat dan tombol coba kembali. Percobaan ke sumber diberi jeda satu menit.
+
+Tombol tidak selalu menghubungi SSCASN pada setiap klik dan tidak memaksa melewati cache. Perubahan waktu pemeriksaan berarti sumber berhasil diambil lagi, bukan bukti bahwa ada formasi baru.
+
+Endpoint ini digunakan portal SSCASN dan belum ditemukan dokumentasi kontrak API publik. Struktur dan ketersediaannya dapat berubah. Waktu yang ditampilkan adalah waktu dashboard memeriksa sumber, bukan tanggal perubahan formasi. API ini tidak menyediakan jadwal pendaftaran; dashboard tidak menyatakan suatu lowongan sedang menerima pendaftaran.
+
+Penulisan `S1`, `S-1`, dan kapitalisasi dinormalkan; nama program studi lain tidak dianggap setara. Satu lowongan yang menerima kedua jurusan dihitung satu kali. Gaji yang kosong tidak diubah menjadi nol. Rentang penghasilan adalah **estimasi yang dicantumkan SSCASN**, bukan jaminan penghasilan bersih.
+
+## Verifikasi
+
+```bash
+npm test
+npm run typecheck
+npm run test:e2e
+npm run build
+```
+
+Uji browser memakai Google Chrome yang terpasang (`channel: chrome`). Jika belum tersedia, jalankan `npx playwright install chrome` atau sesuaikan konfigurasi Playwright dengan browser yang tersedia. Uji UI menggunakan data pengujian yang ditandai di berkas tes; aplikasi tidak menyertakan data demonstrasi.
+
+Pilihan desain dicatat di [DESIGN.md](./DESIGN.md). Hasil audit antislop mode after disimpan di direktori `anti-slop/`.

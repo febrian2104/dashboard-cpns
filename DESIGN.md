@@ -1,0 +1,18 @@
+# Arah desain dashboard CPNS
+
+Pilihan terbaru pengguna: tampilan putih dan biru menggunakan Tailwind CSS, tabel formasi dengan panel detail yang lebih besar. Pengerjaan tetap lokal. Antislop mode after dipilih untuk sesi ini.
+
+- Identitas: alat pencarian formasi untuk dua program studi informatika; nama produk berupa teks, tanpa logo atau aset visual buatan.
+- ENERGY 1 / RHYTHM 1 / MOTION 1: konsentrasi pada membaca, menyaring, dan membandingkan data.
+- Pembacaan desain: dashboard pencarian CPNS untuk lulusan informatika, visual putih-biru yang tenang dan jelas, ENERGY 1 / RHYTHM 1 / MOTION 1.
+- Warna: biru untuk tindakan utama, filter aktif, dan formasi terpilih; putih untuk area baca, slate untuk teks; merah hanya untuk status galat.
+- Tipografi: font sistem Segoe UI/Arial agar nama jabatan panjang tetap terbaca, tidak memerlukan unduhan font, dan terasa seperti alat kerja.
+- Komposisi: pengantar lebih ringkas agar hasil lebih cepat terlihat, ringkasan angka berjarak, filter terkelompok, tabel, panel detail; tidak ada bagian promosi.
+- Spasi: ruang lebih besar memisahkan ringkasan dan pencarian; baris tabel lebih rapat agar beberapa pilihan dapat dibandingkan.
+- Permukaan: filter dan panel putih memisahkan kontrol dan bacaan dari latar; garis tabel menandai hubungan data, bukan hiasan.
+- Panel detail: lebar 560 piksel mulai layar 1280 piksel dan 620 piksel mulai layar 1536 piksel, diperbesar dari 410 piksel agar persyaratan panjang lebih nyaman dibaca.
+- Perangkat kecil: tabel berubah menjadi baris vertikal berlabel; detail menjadi dialog hingga 760 piksel pada tablet dan layar penuh pada ponsel, dapat ditutup dengan Escape dan tombol Tutup.
+- Motif: penekanan tipografis pada nama jurusan dan angka kebutuhan, dengan garis pemisah tabel yang konsisten.
+- Data: angka hanya dihitung dari sumber SSCASN, gaji disebut estimasi, data kosong ditandai, waktu pemeriksaan dan status cache terlihat.
+- Jenis formasi: hanya Umum dan Lulusan Terbaik, disaring pada server sehingga daftar, ringkasan, detail, dan favorit memakai cakupan yang sama.
+- Tailwind: utility class untuk komposisi, warna, tipografi, breakpoint, dan status; CSS dasar hanya untuk semantik, tabel ponsel, chevron, serta dialog native.

@@ -1,0 +1,286 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { FormationDetail, FormationSummary } from "../../src/lib/types";
+
+const meta = {
+  fetchedAt: "2026-11-30T01:00:00.000Z",
+  stale: false,
+  source: "https://sscasn.bkn.go.id/daftar-formasi/",
+  recheckAfter: "2026-11-30T01:15:00.000Z",
+};
+const data: FormationSummary[] = Array.from({ length: 25 }, (_, index) => ({
+  id: `test-${index}`,
+  eventId: "test-event",
+  event: "Seleksi pengujian 2026",
+  year: 2026,
+  agency: index % 2 ? "Instansi Uji B" : "Instansi Uji A",
+  title: `JABATAN PENGUJIAN ${String(index).padStart(2, "0")}`,
+  location: index % 2 ? "Jakarta" : "Bandung",
+  type: index === 1 ? "LULUSAN TERBAIK" : "UMUM",
+  quota: index + 1,
+  salaryMin: index === 0 ? null : 5_000_000,
+  salaryMax: index === 0 ? null : 6_000_000 + index * 1_000_000,
+  degrees: index % 2 ? ["S-1 INFORMATIKA"] : ["S-1 TEKNIK INFORMATIKA"],
+}));
+
+async function mockSource(page: Page) {
+  await page.route("**/api/formasi", (route) =>
+    route.fulfill({ json: { data, meta } }),
+  );
+  await page.route("**/api/formasi/*", (route) => {
+    const row = data.find((item) => route.request().url().endsWith(item.id))!;
+    const detail: FormationDetail = {
+      ...row,
+      education: row.degrees.join(" | "),
+      description: "Deskripsi pekerjaan untuk pengujian.",
+      ageMin: 18,
+      ageMax: 35,
+      requirements: [
+        {
+          id: "test-doc",
+          text: "Ijazah untuk pengujian administrasi.",
+          mandatory: true,
+          condition: null,
+          formationType: null,
+        },
+      ],
+    };
+    return route.fulfill({ json: { data: detail, meta } });
+  });
+}
+
+test("filter, urutan, pagination, favorit persisten, detail, dan keyboard", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await mockSource(page);
+  await page.goto("/");
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  await page.getByRole("button", { name: "Halaman berikutnya" }).click();
+  await expect(page.locator(".pagination")).toContainText("13–24");
+  await page.getByRole("button", { name: "Halaman sebelumnya" }).click();
+  await page
+    .getByLabel("Program studi", { exact: true })
+    .selectOption("S-1 INFORMATIKA");
+  await expect(page.getByText("12 lowongan ditemukan")).toBeVisible();
+  await page
+    .getByLabel("Instansi", { exact: true })
+    .selectOption("Instansi Uji B");
+  await page
+    .getByLabel("Jenis formasi", { exact: true })
+    .selectOption("LULUSAN TERBAIK");
+  await expect(page.getByText("1 lowongan ditemukan")).toBeVisible();
+  await page.getByRole("button", { name: "Reset filter", exact: true }).click();
+  await page.getByLabel("Batas atas estimasi gaji").selectOption("15000000");
+  await expect(page.getByText("16 lowongan ditemukan")).toBeVisible();
+  await page.getByLabel("Urutkan", { exact: true }).selectOption("salary");
+  await expect(page.locator(".job-link").first()).toHaveText(
+    "JABATAN PENGUJIAN 24",
+  );
+  await page.getByRole("button", { name: "Reset filter", exact: true }).click();
+  await page
+    .getByLabel("Cari jabatan, instansi, atau penempatan")
+    .fill("tidak-ada-hasil");
+  await expect(page.getByText("Belum ada formasi yang cocok")).toBeVisible();
+  await page.getByRole("button", { name: "Reset semua filter" }).click();
+  await page.getByLabel("Tahun seleksi").selectOption("2026");
+  await page.getByLabel("Urutkan", { exact: true }).selectOption("quota");
+  await expect(page.locator(".job-link").first()).toHaveText(
+    "JABATAN PENGUJIAN 24",
+  );
+  await page.locator(".bookmark").first().click();
+  await page.reload();
+  await page.getByRole("button", { name: "Tersimpan 1", exact: true }).click();
+  await expect(page.getByText("1 lowongan ditemukan")).toBeVisible();
+  await page.locator(".job-link").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Persyaratan Administrasi" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Ijazah untuk pengujian administrasi."),
+  ).toBeAttached();
+  await expect(
+    page.getByText("Deskripsi pekerjaan untuk pengujian."),
+  ).toBeVisible();
+  await page.getByText("Semua pendidikan yang diterima").click();
+  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await page.getByRole("button", { name: "Tersimpan", exact: true }).click();
+  await expect(page.getByText("Belum ada formasi tersimpan")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".detail-panel")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Lihat semua formasi", exact: true })
+    .click();
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  await page.getByRole("button", { name: "Periksa pembaruan" }).click();
+  await expect(
+    page.getByRole("button", { name: "Periksa pembaruan" }),
+  ).toBeEnabled();
+  await expect(
+    page.getByText(/Masih menggunakan data pemeriksaan/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Sumber resmi SSCASN" }),
+  ).toHaveAttribute("href", meta.source);
+  expect(errors).toEqual([]);
+});
+
+test("detail lebih lebar dan dropdown hanya memuat dua jenis formasi", async ({
+  page,
+}) => {
+  await mockSource(page);
+  await page.goto("/");
+  await expect(page.locator("#type option")).toHaveText([
+    "Semua jenis",
+    "Umum",
+    "Lulusan Terbaik",
+  ]);
+  await page.locator(".job-link").first().click();
+  const panel = page.locator(".detail-panel");
+  await expect(panel).toBeVisible();
+  expect((await panel.boundingBox())!.width).toBeGreaterThanOrEqual(560);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  expect((await panel.boundingBox())!.width).toBeGreaterThanOrEqual(620);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  expect((await dialog.boundingBox())!.width).toBeGreaterThanOrEqual(720);
+});
+
+test("pemeriksaan pembaruan mempertahankan filter dan menampilkan hasil pemeriksaan sumber baru", async ({
+  page,
+}) => {
+  await mockSource(page);
+  let newer = false;
+  await page.route("**/api/formasi", (route) =>
+    route.fulfill({
+      json: {
+        data,
+        meta: newer
+          ? {
+              ...meta,
+              fetchedAt: "2026-11-30T01:16:00.000Z",
+              recheckAfter: "2026-11-30T01:31:00.000Z",
+            }
+          : meta,
+      },
+    }),
+  );
+  await page.goto("/");
+  await page
+    .getByLabel("Program studi", { exact: true })
+    .selectOption("S-1 INFORMATIKA");
+  await expect(page.getByText("12 lowongan ditemukan")).toBeVisible();
+  newer = true;
+  await page.getByRole("button", { name: "Periksa pembaruan" }).click();
+  await expect(page.getByText(/Data sumber berhasil diperbarui/)).toBeVisible();
+  await expect(page.getByLabel("Program studi", { exact: true })).toHaveValue(
+    "S-1 INFORMATIKA",
+  );
+  await expect(page.getByText("12 lowongan ditemukan")).toBeVisible();
+});
+
+test("ponsel: tidak meluber, dialog mengunci fokus dan Escape menutup detail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockSource(page);
+  await page.goto("/");
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.locator(".job-link").first().click();
+  const modal = page.getByRole("dialog");
+  await expect(modal).toBeVisible();
+  await expect(
+    modal.getByRole("heading", { name: "Persyaratan Administrasi" }),
+  ).toBeAttached();
+  expect(
+    await modal.evaluate((element) => element.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Tutup detail formasi" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  expect(
+    await modal.evaluate((element) => element.contains(document.activeElement)),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator(".job-link").first()).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("status memuat, gagal, coba kembali, kosong, dan data lama", async ({
+  page,
+}) => {
+  let stage = "error";
+  await page.route("**/api/formasi", async (route) => {
+    if (stage === "error") {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return route.fulfill({
+        status: 503,
+        json: { error: "Sumber pengujian sedang tidak tersedia." },
+      });
+    }
+    if (stage === "empty") return route.fulfill({ json: { data: [], meta } });
+    return route.fulfill({ json: { data, meta: { ...meta, stale: true } } });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByText("Mengambil data formasi", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".error-banner")).toContainText(
+    "Belum dapat terhubung",
+  );
+  stage = "empty";
+  await page.getByRole("button", { name: "Coba kembali", exact: true }).click();
+  await expect(page.getByText("0 lowongan ditemukan")).toBeVisible();
+  stage = "stale";
+  await page.getByRole("button", { name: "Periksa pembaruan" }).click();
+  await expect(page.getByText(/Sumber belum dapat diperbarui/)).toBeVisible();
+});
+
+test("detail gagal dapat dicoba kembali dan data yang kosong diberi label", async ({
+  page,
+}) => {
+  await mockSource(page);
+  let failed = true;
+  await page.route("**/api/formasi/test-0", (route) => {
+    if (failed)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Detail pengujian gagal." },
+      });
+    return route.fulfill({
+      json: {
+        data: {
+          ...data[0],
+          education: "S-1 TEKNIK INFORMATIKA",
+          ageMin: null,
+          ageMax: null,
+          description: null,
+          requirements: [],
+        },
+        meta,
+      },
+    });
+  });
+  await page.goto("/");
+  await page.locator(".job-link").first().click();
+  await expect(page.getByText("Detail pengujian gagal.")).toBeVisible();
+  failed = false;
+  await page.getByRole("button", { name: "Coba muat detail" }).click();
+  await expect(page.getByText("Belum tersedia dari sumber resmi.")).toHaveCount(
+    2,
+  );
+  await page.getByRole("button", { name: "Tutup detail formasi" }).click();
+  await expect(page.locator(".detail-panel")).toHaveCount(0);
+});

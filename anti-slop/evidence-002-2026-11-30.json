@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-30",
+  "framework": "Next.js 16.4.6",
+  "ui": "Tailwind CSS 4.3.5",
+  "runtime": "production",
+  "liveData": {
+    "fetchedAt": "2026-11-30T02:32:09.720Z",
+    "count": 873,
+    "types": {
+      "UMUM": 863,
+      "LULUSAN TERBAIK": 10
+    },
+    "onlySupportedTypes": true,
+    "excludedDetailStatus": 404
+  },
+  "widths": [
+    {
+      "width": 320,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 320
+    },
+    {
+      "width": 390,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 390
+    },
+    {
+      "width": 768,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 720
+    },
+    {
+      "width": 1024,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 760
+    },
+    {
+      "width": 1280,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 560
+    },
+    {
+      "width": 1440,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 560
+    },
+    {
+      "width": 1600,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 620
+    },
+    {
+      "width": 1920,
+      "listFits": true,
+      "detailFits": true,
+      "detailWidth": 620
+    }
+  ],
+  "refreshMessage": "Masih menggunakan data pemeriksaan 30 Nov 2026, 09.32 WIB. Pemeriksaan sumber berikutnya tersedia setelah 30 Nov 2026, 09.47 WIB.",
+  "browserErrors": [],
+  "contrast": {
+    "list": {
+      "checked": 155,
+      "minimumRatio": 6.41,
+      "failures": []
+    },
+    "withDetail": {
+      "checked": 178,
+      "minimumRatio": 6.16,
+      "failures": []
+    }
+  }
+}
