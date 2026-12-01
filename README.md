@@ -1,26 +1,26 @@
-# Formasi Informatika
+# Formasi CPNS
 
-Dashboard untuk memantau formasi CPNS **Umum** yang secara eksplisit menerima **S-1 Teknik Informatika** atau **S-1 Informatika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
+Dashboard untuk memantau formasi CPNS **Umum** yang secara eksplisit menerima **S-1 Teknik Informatika**, **S-1 Informatika**, **S-1 Sains Data**, atau **S-1 Statistika**. Dibangun dengan Next.js **16.4.6**, React 19, TypeScript, App Router, dan **Tailwind CSS 4.3.5**.
 
 ## Tech stack
 
 Versi paket berikut mengacu pada [package-lock.json](./package-lock.json). Daftar dependensi dan perintah proyek tersedia di [package.json](./package.json).
 
-| Bagian             | Teknologi                             | Penggunaan dalam proyek                                                                                                                                                           |
-| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework aplikasi | Next.js 16.4.6 dengan App Router      | Menyediakan halaman dashboard dan Route Handlers untuk API formasi serta simpanan dalam satu proyek.                                                                              |
-| Antarmuka          | React 19.3.1 dan React DOM 19.3.1     | Menyusun komponen dashboard, mengelola filter, pencarian, pagination, panel detail, dan dialog kode akses.                                                                        |
-| Bahasa             | TypeScript 5.9.3                      | Mendefinisikan tipe data formasi, persyaratan, respons API, dan simpanan. Pemeriksaan tipe memakai mode `strict`.                                                                 |
-| Styling            | Tailwind CSS 4.3.5 dan plugin PostCSS | Mengatur tampilan putih-biru, layout responsif, ukuran panel, serta status hover, fokus, dan tombol nonaktif. Token warna dan CSS dasar berada di `src/app/globals.css`.          |
-| Runtime            | Node.js 20.9 atau lebih baru          | Menjalankan Next.js, API server, script database, serta fungsi kriptografi bawaan untuk kode akses, hash, dan token sesi.                                                         |
-| Database           | Neon PostgreSQL                       | Menyimpan akun berdasarkan hash kode akses, formasi tersimpan, sesi perangkat, dan batas percobaan akses. Struktur tabel dikelola melalui migrasi SQL pada `db/migrations/`.      |
-| Akses database     | `@neondatabase/serverless` 1.2.2      | Mengirim query SQL berparameter melalui HTTP dari server Next.js ke Neon. Modul database dilindungi dengan `server-only`; koneksi dibaca dari `DATABASE_URL`.                     |
-| Pengolahan konten  | `html-to-text` 9.0.5                  | Mengubah HTML dari SSCASN menjadi teks untuk deskripsi pekerjaan, pendidikan, dan persyaratan administrasi sebelum ditampilkan.                                                   |
-| Pengujian unit     | Node.js Test Runner dan `tsx` 4.23.15 | Menjalankan tes TypeScript untuk normalisasi data, penyaringan formasi, cache sumber, dan kode akses melalui `npm test`.                                                          |
-| Pengujian browser  | Playwright 1.65.1                     | Memeriksa alur filter, urutan, pagination, simpanan, detail, kondisi gagal, tampilan ponsel, dan navigasi keyboard melalui `npm run test:e2e`. Konfigurasi memakai Google Chrome. |
-| Deployment         | Vercel                                | Menjalankan aplikasi Next.js dan API server. Environment `DATABASE_URL` menghubungkan deployment ke Neon.                                                                         |
+| Bagian             | Teknologi                             | Penggunaan dalam proyek                                                                                                                                                                                               |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework aplikasi | Next.js 16.4.6 dengan App Router      | Menyediakan halaman dashboard dan Route Handlers untuk API formasi serta simpanan dalam satu proyek.                                                                                                                  |
+| Antarmuka          | React 19.3.1 dan React DOM 19.3.1     | Menyusun komponen dashboard, mengelola filter, pencarian, pagination, panel detail, dan dialog kode akses.                                                                                                            |
+| Bahasa             | TypeScript 5.9.3                      | Mendefinisikan tipe data formasi, persyaratan, respons API, dan simpanan. Pemeriksaan tipe memakai mode `strict`.                                                                                                     |
+| Styling            | Tailwind CSS 4.3.5 dan plugin PostCSS | Mengatur tampilan putih-biru, layout responsif, ukuran panel, serta status hover, fokus, dan tombol nonaktif. Token warna dan CSS dasar berada di `src/app/globals.css`.                                              |
+| Runtime            | Node.js 20.9 atau lebih baru          | Menjalankan Next.js, API server, script database, serta fungsi kriptografi bawaan untuk kode akses, hash, dan token sesi.                                                                                             |
+| Database           | Neon PostgreSQL                       | Menyimpan akun berdasarkan hash kode akses, formasi tersimpan, sesi perangkat, batas percobaan akses, dan snapshot formasi untuk cadangan bersama. Struktur tabel dikelola melalui migrasi SQL pada `db/migrations/`. |
+| Akses database     | `@neondatabase/serverless` 1.2.2      | Mengirim query SQL berparameter melalui HTTP dari server Next.js ke Neon. Modul database dilindungi dengan `server-only`; koneksi dibaca dari `DATABASE_URL`.                                                         |
+| Pengolahan konten  | `html-to-text` 9.0.5                  | Mengubah HTML dari SSCASN menjadi teks untuk deskripsi pekerjaan, pendidikan, dan persyaratan administrasi sebelum ditampilkan.                                                                                       |
+| Pengujian unit     | Node.js Test Runner dan `tsx` 4.23.15 | Menjalankan tes TypeScript untuk normalisasi data, penyaringan formasi, cache sumber, dan kode akses melalui `npm test`.                                                                                              |
+| Pengujian browser  | Playwright 1.65.1                     | Memeriksa alur filter, urutan, pagination, simpanan, detail, kondisi gagal, tampilan ponsel, dan navigasi keyboard melalui `npm run test:e2e`. Konfigurasi memakai Google Chrome.                                     |
+| Deployment         | Vercel                                | Menjalankan aplikasi Next.js dan API server. Environment `DATABASE_URL` menghubungkan deployment ke Neon.                                                                                                             |
 
-Data formasi diambil oleh server Next.js menggunakan Fetch API, lalu dinormalisasi dan disimpan dalam cache memori selama 15 menit. Browser meminta data melalui API proyek agar daftar dan detail memakai penyaringan yang sama.
+Data formasi diambil oleh server Next.js menggunakan Fetch API, lalu dinormalisasi dan disimpan dalam cache memori selama 15 menit. Jika Neon dikonfigurasi, snapshot sumber yang lolos validasi juga disimpan sebagai cadangan bersama antarproses server. Browser meminta data melalui API proyek agar daftar dan detail memakai penyaringan yang sama.
 
 Formasi yang disimpan tanpa menghubungkan kode akses berada di `localStorage` browser. Setelah kode akses dihubungkan, simpanan dibaca dan ditulis ke Neon, sementara sesi perangkat menggunakan cookie HttpOnly. Detail konfigurasi tersedia di [panduan Neon](./docs/neon-setup.md).
 
@@ -45,7 +45,7 @@ npm start
 ## Yang tersedia
 
 - Pencarian jabatan, instansi, dan penempatan.
-- Filter dua jurusan, tahun seleksi, instansi, dan batas atas estimasi gaji. Semua hasil merupakan formasi Umum sehingga tidak ada filter jenis formasi.
+- Filter empat program studi, tahun seleksi, instansi, dan batas atas estimasi gaji. Semua hasil merupakan formasi Umum sehingga tidak ada filter jenis formasi.
 - Urutan bawaan Kebutuhan terbanyak; tersedia juga urutan instansi dan estimasi gaji tertinggi. Setiap halaman memuat 12 lowongan.
 - Ringkasan jumlah lowongan, total kursi kebutuhan, dan jumlah instansi sesuai filter.
 - Panel detail berisi estimasi gaji, kebutuhan, jenis formasi, pendidikan asli, uraian pekerjaan, rentang usia, serta persyaratan administrasi dan penanda wajib sesuai sumber.
@@ -96,23 +96,27 @@ Jenis formasi selain `UMUM` disingkirkan saat normalisasi di server, termasuk Lu
 
 Ketentuan STR tambahan pada tampilan portal tetap disertakan jika sumber menandainya. Aturan ini diverifikasi dari JavaScript resmi pada 30 November 2026 dan perlu diperiksa kembali bila portal berubah; lokasinya ada di `portalRequirements` pada `src/lib/normalize.ts`.
 
-Cache berada di memori proses Node.js selama 15 menit, dengan satu unduhan bersama untuk permintaan bersamaan. Pembaruan dijalankan saat ada permintaan setelah cache kedaluwarsa; **tidak ada jadwal latar belakang atau notifikasi**. Jika pembaruan gagal, snapshot terakhir tetap dapat dibaca dengan label data lama dan percobaan berikutnya diberi jeda satu menit. Cache hilang jika proses dimulai ulang dan tidak dibagikan antarproses/server.
+Cache memori berlaku 15 menit, dengan satu pengambilan sumber untuk permintaan bersamaan dalam proses yang sama. Jika `DATABASE_URL` tersedia, tabel `cpns.source_snapshots` menyimpan snapshot bersama yang dapat dibaca proses baru. Snapshot dipisahkan menurut versi format, program studi, dan jenis formasi, lalu divalidasi ulang saat dibaca. Penulisan yang terlambat tidak menimpa snapshot yang lebih baru.
+
+Pembaruan dijalankan saat ada permintaan setelah cache kedaluwarsa; **tidak ada jadwal latar belakang atau notifikasi**. Gangguan jaringan, timeout, atau respons sementara HTTP 408/5xx dicoba ulang sekali, dengan batas 15 detik per percobaan. Jika tetap gagal, snapshot terakhir ditampilkan dengan penanda data lama dan waktu pemeriksaan aslinya. Percobaan sumber berikutnya dalam proses tersebut diberi jeda satu menit. Gangguan pembacaan atau penulisan Neon tidak menggagalkan pengambilan sumber yang berhasil.
+
+Tanpa Neon, cadangan hanya berada di memori proses dan hilang saat proses dimulai ulang. Jika sumber gagal dan tidak ada snapshot yang dapat dibaca, API tetap mengembalikan HTTP 503 dengan kode `SSCASN_UNAVAILABLE` serta `Retry-After: 60`. Route daftar dan detail mengatur `maxDuration = 60`; permintaan daftar pada browser dibatasi 45 detik agar tombol kembali dapat digunakan ketika server terlalu lama merespons. Konfigurasi durasi mengikuti [panduan Vercel Functions](https://vercel.com/docs/functions/configuring-functions/duration).
 
 ### Alur tombol Periksa pembaruan
 
 1. Tombol dinonaktifkan sementara dan menampilkan `Memeriksa…`. Daftar sebelumnya tetap terlihat.
 2. Browser meminta `GET /api/formasi` pada server Next.js.
-3. Bila cache belum berumur 15 menit, server mengembalikan snapshot yang sama tanpa mengunduh ulang SSCASN. UI menjelaskan bahwa data masih berasal dari pemeriksaan sebelumnya dan menampilkan kapan sumber dapat diperiksa lagi.
-4. Bila cache kosong atau kedaluwarsa dan tidak sedang dalam jeda kegagalan, server mengambil API SSCASN. Permintaan bersamaan memakai satu unduhan yang sama.
-5. Respons divalidasi, disaring ke CPNS, dua jurusan yang cocok, serta formasi Umum. Snapshot dan waktu pemeriksaan baru disimpan di memori.
+3. Bila cache belum berumur 15 menit, server mengembalikan snapshot yang sama tanpa mengunduh ulang SSCASN. Proses baru juga dapat memakai snapshot Neon yang masih segar. UI menjelaskan bahwa data masih berasal dari pemeriksaan sebelumnya dan menampilkan kapan sumber dapat diperiksa lagi.
+4. Bila cache kosong atau kedaluwarsa dan tidak sedang dalam jeda kegagalan, server memeriksa snapshot Neon, lalu mengambil API SSCASN bila tetap diperlukan. Permintaan bersamaan dalam proses yang sama memakai satu pengambilan sumber.
+5. Respons divalidasi, disaring ke CPNS, empat program studi yang didukung, serta formasi Umum. Snapshot dan waktu pemeriksaan baru disimpan di memori.
 6. Browser mengganti daftar dan ringkasan, mempertahankan filter/simpanan, serta memperbarui detail yang masih tersedia. Formasi terpilih ditutup bila sudah tidak ada.
-7. Bila sumber gagal, snapshot lama diberi label; bila belum ada snapshot sama sekali, tampilkan galat dan tombol coba kembali. Percobaan ke sumber diberi jeda satu menit.
+7. Bila sumber gagal setelah percobaan ulang, snapshot lama dari memori atau Neon diberi label. Bila belum ada snapshot sama sekali, tampilkan galat dan tombol coba kembali. Daftar yang sudah ada di browser serta filter dipertahankan ketika pembaruan gagal, termasuk bila server mengembalikan halaman galat non-JSON.
 
 Tombol tidak selalu menghubungi SSCASN pada setiap klik dan tidak memaksa melewati cache. Perubahan waktu pemeriksaan berarti sumber berhasil diambil lagi, bukan bukti bahwa ada formasi baru.
 
 Endpoint ini digunakan portal SSCASN dan belum ditemukan dokumentasi kontrak API publik. Struktur dan ketersediaannya dapat berubah. Waktu yang ditampilkan adalah waktu dashboard memeriksa sumber, bukan tanggal perubahan formasi. API ini tidak menyediakan jadwal pendaftaran; dashboard tidak menyatakan suatu lowongan sedang menerima pendaftaran.
 
-Penulisan `S1`, `S-1`, dan kapitalisasi dinormalkan; nama program studi lain tidak dianggap setara. Satu lowongan yang menerima kedua jurusan dihitung satu kali. Gaji yang kosong tidak diubah menjadi nol. Rentang penghasilan adalah **estimasi yang dicantumkan SSCASN**, bukan jaminan penghasilan bersih.
+Penulisan `S1`, `S-1`, dan kapitalisasi dinormalkan; nama program studi lain tidak dianggap setara. Nama yang didukung adalah `S-1 TEKNIK INFORMATIKA`, `S-1 INFORMATIKA`, `S-1 SAINS DATA`, dan `S-1 STATISTIKA`. Satu lowongan yang menerima beberapa program studi tetap dihitung satu kali. Gaji yang kosong tidak diubah menjadi nol. Rentang penghasilan adalah **estimasi yang dicantumkan SSCASN**, bukan jaminan penghasilan bersih.
 
 ## Logo instansi
 

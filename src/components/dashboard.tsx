@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -51,18 +52,35 @@ export function Dashboard() {
 
   useEffect(() => {
     const controller = new AbortController();
+    let cancelled = false;
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 45_000);
     setLoading(true);
     setError(null);
     setRefreshMessage(null);
-    fetch("/api/formasi", { signal: controller.signal })
+    fetch("/api/formasi", {
+      signal: controller.signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
       .then(async (result) => {
-        const body = await result.json();
+        const body = await result.json().catch(() => null);
         if (!result.ok)
-          throw new Error(body.error || "Data formasi belum dapat dimuat.");
+          throw new Error(
+            body?.error ||
+              `Server belum dapat memuat data formasi (HTTP ${result.status}). Coba kembali dalam satu menit.`,
+          );
+        if (!body || !Array.isArray(body.data) || !body.meta)
+          throw new Error(
+            "Respons data formasi tidak dikenali. Muat ulang halaman lalu coba kembali.",
+          );
         return body as FormationsResponse;
       })
       .then((result) => {
-        if (controller.signal.aborted) return;
+        if (cancelled || timedOut) return;
         if (retry > 0 && !result.meta.stale) {
           setRefreshMessage(
             lastFetchedAt.current === result.meta.fetchedAt
@@ -77,17 +95,24 @@ export function Dashboard() {
         );
       })
       .catch((reason: unknown) => {
-        if (!controller.signal.aborted)
+        if (!cancelled)
           setError(
-            reason instanceof Error
-              ? reason.message
-              : "Data formasi belum dapat dimuat.",
+            timedOut
+              ? "Server terlalu lama merespons. Coba kembali dalam satu menit."
+              : reason instanceof Error
+                ? reason.message
+                : "Data formasi belum dapat dimuat.",
           );
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        clearTimeout(timeout);
+        if (!cancelled) setLoading(false);
       });
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, [retry]);
 
   const rows = response?.data ?? [];
@@ -193,7 +218,7 @@ export function Dashboard() {
       <header className="site-header">
         <div className="header-inner">
           <a className="wordmark" href="/">
-            Formasi<span>Informatika</span>
+            Formasi <span>CPNS</span>
           </a>
           <nav
             aria-label="Sumber dan simpanan"
@@ -215,10 +240,18 @@ export function Dashboard() {
         <div className="intro">
           <div>
             <p className="context-label">Pemantauan formasi CPNS</p>
-            <h1>Formasi CPNS Informatika</h1>
+            <h1>Formasi CPNS</h1>
             <p className="intro-copy">
-              Khusus <strong>S-1 Teknik Informatika</strong> dan{" "}
-              <strong>S-1 Informatika</strong>.<br />
+              Untuk{" "}
+              {DEGREES.map((degree, index) => (
+                <Fragment key={degree}>
+                  {index > 0 &&
+                    (index === DEGREES.length - 1 ? ", dan " : ", ")}
+                  <strong>{degreeLabel(degree)}</strong>
+                </Fragment>
+              ))}
+              .
+              <br />
               Hanya formasi Umum yang ditampilkan.
             </p>
           </div>
@@ -365,7 +398,7 @@ export function Dashboard() {
                 value={filters.degree}
                 onChange={(e) => changeFilter("degree", e.target.value)}
               >
-                <option value="">Kedua program studi</option>
+                <option value="">Semua program studi</option>
                 {DEGREES.map((degree) => (
                   <option key={degree} value={degree}>
                     {degreeLabel(degree)}
@@ -475,7 +508,7 @@ export function Dashboard() {
                 <div className="loader" />
                 <h3>Mengambil data formasi</h3>
                 <p>
-                  Menyiapkan pilihan untuk dua program studi informatika dari
+                  Menyiapkan pilihan untuk {DEGREES.length} program studi dari
                   SSCASN.
                 </p>
               </div>
@@ -660,7 +693,7 @@ export function Dashboard() {
         </p>
       </main>
       <footer className="site-footer">
-        <span>Formasi Informatika</span>
+        <span>Formasi CPNS</span>
         <p>
           Alat bantu pemantauan independen. Data bersumber dari{" "}
           <a

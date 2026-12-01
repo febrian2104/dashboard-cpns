@@ -2,7 +2,7 @@ import "server-only";
 
 import { neon } from "@neondatabase/serverless";
 
-export function getDatabase() {
+export function getDatabase(timeoutMs = 15_000) {
   const databaseUrl = process.env.DATABASE_URL?.trim();
 
   if (!databaseUrl) {
@@ -10,6 +10,6 @@ export function getDatabase() {
   }
 
   return neon(databaseUrl, {
-    fetchOptions: { signal: AbortSignal.timeout(15_000) },
+    fetchOptions: { signal: AbortSignal.timeout(timeoutMs) },
   });
 }

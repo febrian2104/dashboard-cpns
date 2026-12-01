@@ -22,12 +22,12 @@ const data: FormationSummary[] = Array.from({ length: 25 }, (_, index) => ({
   degrees: index % 2 ? ["S-1 INFORMATIKA"] : ["S-1 TEKNIK INFORMATIKA"],
 }));
 
-async function mockSource(page: Page) {
+async function mockSource(page: Page, rows: FormationSummary[] = data) {
   await page.route("**/api/formasi", (route) =>
-    route.fulfill({ json: { data, meta } }),
+    route.fulfill({ json: { data: rows, meta } }),
   );
   await page.route("**/api/formasi/*", (route) => {
-    const row = data.find((item) => route.request().url().endsWith(item.id))!;
+    const row = rows.find((item) => route.request().url().endsWith(item.id))!;
     const detail: FormationDetail = {
       ...row,
       education: row.degrees.join(" | "),
@@ -47,6 +47,79 @@ async function mockSource(page: Page) {
     return route.fulfill({ json: { data: detail, meta } });
   });
 }
+
+test("empat program studi dapat difilter dan nama dashboard menjadi Formasi CPNS", async ({
+  page,
+}) => {
+  const rows: FormationSummary[] = [
+    data[0],
+    {
+      ...data[0],
+      id: "data-science",
+      title: "ANALIS DATA PENGUJIAN",
+      quota: 5,
+      degrees: ["S-1 SAINS DATA"],
+    },
+    {
+      ...data[0],
+      id: "statistics",
+      title: "STATISTISI PENGUJIAN",
+      quota: 4,
+      degrees: ["S-1 STATISTIKA"],
+    },
+    {
+      ...data[0],
+      id: "shared",
+      title: "FORMASI GABUNGAN PENGUJIAN",
+      quota: 3,
+      degrees: [
+        "S-1 TEKNIK INFORMATIKA",
+        "S-1 INFORMATIKA",
+        "S-1 SAINS DATA",
+        "S-1 STATISTIKA",
+      ],
+    },
+  ];
+  await mockSource(page, rows);
+  await page.goto("/");
+  await expect(page).toHaveTitle(
+    "Formasi CPNS | Informatika, Sains Data, dan Statistika",
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Formasi CPNS", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".wordmark")).toHaveText("Formasi CPNS");
+  await expect(page.locator(".site-footer > span").first()).toHaveText(
+    "Formasi CPNS",
+  );
+  await expect(page.locator("#degree option")).toHaveText([
+    "Semua program studi",
+    "S-1 Teknik Informatika",
+    "S-1 Informatika",
+    "S-1 Sains Data",
+    "S-1 Statistika",
+  ]);
+  await expect(page.getByText("4 lowongan ditemukan")).toBeVisible();
+  await expect(page.locator(".metric-number").nth(1)).toHaveText("13");
+  for (const [degree, title, label] of [
+    ["S-1 SAINS DATA", "ANALIS DATA PENGUJIAN", "S-1 Sains Data"],
+    ["S-1 STATISTIKA", "STATISTISI PENGUJIAN", "S-1 Statistika"],
+  ]) {
+    await page
+      .getByLabel("Program studi", { exact: true })
+      .selectOption(degree);
+    await expect(page.getByText("2 lowongan ditemukan")).toBeVisible();
+    await expect(page.locator(".job-link").first()).toHaveText(title);
+    await page.locator(".job-link").first().click();
+    await expect(
+      page.locator(".detail-panel").getByText(label, { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Tutup detail formasi" }).click();
+  }
+  await page.getByLabel("Program studi", { exact: true }).selectOption("");
+  await expect(page.getByText("4 lowongan ditemukan")).toBeVisible();
+  await expect(page.locator(".metric-number").nth(1)).toHaveText("13");
+});
 
 test("filter, urutan, pagination, favorit persisten, detail, dan keyboard", async ({
   page,
@@ -291,6 +364,69 @@ test("detail gagal dapat dicoba kembali dan data yang kosong diberi label", asyn
   );
   await page.getByRole("button", { name: "Tutup detail formasi" }).click();
   await expect(page.locator(".detail-panel")).toHaveCount(0);
+});
+
+test("pembaruan HTTP 503 non-JSON mempertahankan daftar dan dapat dicoba kembali", async ({
+  page,
+}) => {
+  let failing = false;
+  await page.route("**/api/formasi", (route) =>
+    failing
+      ? route.fulfill({
+          status: 503,
+          contentType: "text/html",
+          body: "<h1>Service Unavailable</h1>",
+        })
+      : route.fulfill({ json: { data, meta } }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  await page
+    .getByLabel("Program studi", { exact: true })
+    .selectOption("S-1 INFORMATIKA");
+  failing = true;
+  await page
+    .getByRole("button", { name: "Periksa pembaruan", exact: true })
+    .click();
+  await expect(page.locator(".error-banner")).toContainText("HTTP 503");
+  await expect(page.locator(".error-banner")).toContainText(
+    "Daftar sebelumnya tetap ditampilkan",
+  );
+  await expect(page.getByText("12 lowongan ditemukan")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Periksa pembaruan", exact: true }),
+  ).toBeEnabled();
+  failing = false;
+  await page.getByRole("button", { name: "Coba kembali", exact: true }).click();
+  await expect(page.locator(".error-banner")).toHaveCount(0);
+  await expect(page.getByLabel("Program studi", { exact: true })).toHaveValue(
+    "S-1 INFORMATIKA",
+  );
+  await expect(page.getByText("12 lowongan ditemukan")).toBeVisible();
+});
+
+test("batas waktu pembaruan melepas status memuat dan mempertahankan daftar", async ({
+  page,
+}) => {
+  await page.clock.install();
+  let stalled = false;
+  await page.route("**/api/formasi", (route) =>
+    stalled ? undefined : route.fulfill({ json: { data, meta } }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
+  stalled = true;
+  await page
+    .getByRole("button", { name: "Periksa pembaruan", exact: true })
+    .click();
+  await page.clock.fastForward(45_001);
+  await expect(page.locator(".error-banner")).toContainText(
+    "Server terlalu lama merespons",
+  );
+  await expect(
+    page.getByRole("button", { name: "Periksa pembaruan", exact: true }),
+  ).toBeEnabled();
+  await expect(page.getByText("25 lowongan ditemukan")).toBeVisible();
 });
 
 test("logo instansi tampil, nama tetap terbaca, dan inisial menggantikan gambar yang gagal", async ({

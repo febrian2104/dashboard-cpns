@@ -1,4 +1,9 @@
-export const DEGREES = ["S-1 TEKNIK INFORMATIKA", "S-1 INFORMATIKA"] as const;
+export const DEGREES = [
+  "S-1 TEKNIK INFORMATIKA",
+  "S-1 INFORMATIKA",
+  "S-1 SAINS DATA",
+  "S-1 STATISTIKA",
+] as const;
 export type Degree = (typeof DEGREES)[number];
 export const FORMATION_TYPES = ["UMUM"] as const;
 

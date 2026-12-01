@@ -34,9 +34,18 @@ export function checkedAt(value: string) {
 }
 
 export function degreeLabel(value: string) {
-  return value === "S-1 TEKNIK INFORMATIKA"
-    ? "S-1 Teknik Informatika"
-    : "S-1 Informatika";
+  switch (value) {
+    case "S-1 TEKNIK INFORMATIKA":
+      return "S-1 Teknik Informatika";
+    case "S-1 INFORMATIKA":
+      return "S-1 Informatika";
+    case "S-1 SAINS DATA":
+      return "S-1 Sains Data";
+    case "S-1 STATISTIKA":
+      return "S-1 Statistika";
+    default:
+      return value;
+  }
 }
 
 export function formationTypeLabel(value: string) {

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Formasi Informatika | Pantau CPNS",
+  title: "Formasi CPNS | Informatika, Sains Data, dan Statistika",
   description:
-    "Temukan formasi CPNS untuk S-1 Teknik Informatika dan S-1 Informatika. Bandingkan kebutuhan, estimasi gaji, persyaratan administrasi, dan deskripsi pekerjaan dari SSCASN.",
+    "Temukan formasi CPNS Umum untuk S-1 Teknik Informatika, S-1 Informatika, S-1 Sains Data, dan S-1 Statistika. Bandingkan kebutuhan, estimasi gaji, persyaratan administrasi, dan deskripsi pekerjaan dari SSCASN.",
   robots: { index: false, follow: false },
   icons: { icon: "data:," },
 };

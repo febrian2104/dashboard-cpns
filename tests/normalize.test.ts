@@ -13,7 +13,7 @@ const row = {
   nama_event: "Seleksi CASN Nasional 2026",
   jenis_pengadaan: "CPNS",
   nama_pendidikan:
-    "S-1 TEKNIK INFORMATIKA | S-1 INFORMATIKA | S-1 SISTEM INFORMASI",
+    "S-1 TEKNIK INFORMATIKA | S-1 INFORMATIKA | S-1 SAINS DATA | S-1 STATISTIKA | S-1 SISTEM INFORMASI",
   instansi: "Instansi pengujian",
   nama_jabatan: "Jabatan pengujian",
   lokasi_formasi: "Lokasi pengujian",
@@ -34,21 +34,28 @@ const row = {
   ],
 };
 
-test("mencocokkan dua jurusan tepat dan menormalkan penulisan jenjang", () => {
-  assert.deepEqual(matchDegrees("S1 Teknik Informatika | S - 1 Informatika"), [
-    "S-1 TEKNIK INFORMATIKA",
-    "S-1 INFORMATIKA",
-  ]);
+test("mencocokkan empat program studi tepat dan menormalkan penulisan jenjang", () => {
   assert.deepEqual(
     matchDegrees(
-      "S-1 Informatika Medis | S-2 Informatika | D-IV Teknik Informatika | S-1 Sistem Informasi",
+      "S1 Teknik Informatika | S - 1 Informatika; s1 sains data | S - 1 Statistika",
+    ),
+    [
+      "S-1 TEKNIK INFORMATIKA",
+      "S-1 INFORMATIKA",
+      "S-1 SAINS DATA",
+      "S-1 STATISTIKA",
+    ],
+  );
+  assert.deepEqual(
+    matchDegrees(
+      "S-1 Informatika Medis | S-2 Informatika | D-IV Teknik Informatika | S-1 Sistem Informasi | S-1 Sains Data Terapan | S-2 Sains Data | D-IV Statistika | S-1 Statistika Terapan",
     ),
     [],
   );
   assert.deepEqual(matchDegrees(null), []);
 });
 
-test("hanya CPNS, satu lowongan untuk dua jurusan, kuota nol dan gaji sebagian dipertahankan", () => {
+test("hanya CPNS, satu lowongan untuk empat prodi, kuota nol dan gaji sebagian dipertahankan", () => {
   const data = parseSource({
     error: false,
     data: [
@@ -58,7 +65,7 @@ test("hanya CPNS, satu lowongan untuk dua jurusan, kuota nol dan gaji sebagian d
     ],
   });
   assert.equal(data.length, 1);
-  assert.equal(data[0].degrees.length, 2);
+  assert.equal(data[0].degrees.length, 4);
   assert.equal(data[0].quota, 0);
   assert.equal(data[0].salaryMin, 5_000_000);
   assert.equal(data[0].salaryMax, null);
@@ -68,6 +75,49 @@ test("hanya CPNS, satu lowongan untuk dua jurusan, kuota nol dan gaji sebagian d
   assert.equal(data[0].requirements[0].text, "Ijazah");
   assert.match(data[0].description!, /Baris pertama & kedua/);
   assert.doesNotMatch(data[0].description!, /script|alert/);
+});
+
+test("formasi Sains Data dan Statistika diterima tanpa program studi informatika", () => {
+  const data = parseSource({
+    error: false,
+    data: [
+      {
+        ...row,
+        id: "data-science",
+        nama_pendidikan: "S1 Sains Data",
+        jumlah: 5,
+      },
+      {
+        ...row,
+        id: "statistics",
+        nama_pendidikan: "S - 1 Statistika",
+        jumlah: 3,
+      },
+      {
+        ...row,
+        id: "pppk-data",
+        nama_pendidikan: "S-1 SAINS DATA",
+        jenis_pengadaan: "PPPK Teknis",
+      },
+      {
+        ...row,
+        id: "best-stats",
+        nama_pendidikan: "S-1 STATISTIKA",
+        jenis_formasi: "LULUSAN TERBAIK",
+      },
+    ],
+  });
+  assert.deepEqual(
+    data.map((item) => [item.id, item.degrees]),
+    [
+      ["data-science", ["S-1 SAINS DATA"]],
+      ["statistics", ["S-1 STATISTIKA"]],
+    ],
+  );
+  assert.equal(
+    data.reduce((sum, item) => sum + (item.quota ?? 0), 0),
+    8,
+  );
 });
 
 test("data kosong berbeda dari galat dan perubahan skema tidak dianggap nol formasi", () => {

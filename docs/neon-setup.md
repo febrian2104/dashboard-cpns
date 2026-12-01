@@ -26,7 +26,7 @@ npm run db:check
 npm run db:setup
 ```
 
-`db:check` menampilkan nama database dan versi PostgreSQL. Perintah ini hanya menjalankan SELECT dengan batas tunggu 15 detik. `db:setup` menjalankan migrasi awal secara atomik pada schema `cpns`: tabel akun, sesi, formasi tersimpan, dan pembatasan percobaan. Perintah dapat diulang tanpa menghapus data. Kegagalan menghasilkan exit code 1 tanpa mencetak connection string.
+`db:check` menampilkan nama database dan versi PostgreSQL. Perintah ini hanya menjalankan SELECT dengan batas tunggu 15 detik. `db:setup` menjalankan seluruh berkas SQL di `db/migrations/` sesuai urutan nama secara atomik pada schema `cpns`: tabel akun, sesi, formasi tersimpan, pembatasan percobaan, dan snapshot sumber. Perintah dapat diulang tanpa menghapus data. Kegagalan menghasilkan exit code 1 tanpa mencetak connection string.
 
 `.env.local` sudah diabaikan Git. Simpan nilai koneksi di environment server, bukan `NEXT_PUBLIC_DATABASE_URL` atau chat.
 
@@ -38,6 +38,8 @@ Rujukan: [koneksi Next.js ke Neon](https://neon.com/docs/guides/nextjs).
 - `src/lib/db.ts`: `getDatabase()` untuk kode server Next.js, dilindungi `server-only`. Klien dibuat saat fungsi dipanggil sehingga build dashboard tidak memerlukan database.
 - `scripts/check-db.mjs`: membaca environment menggunakan pemuat Next.js dan memeriksa koneksi melalui driver Neon HTTP.
 - `db/migrations/001-saved-formations.sql`: struktur awal tabel simpanan.
+- `db/migrations/002-source-snapshots.sql`: cadangan data formasi yang dapat dibaca antarproses Vercel.
+- `src/lib/source-snapshots.ts`: membaca, memvalidasi ulang, dan menulis snapshot sumber di Neon. Penulisan hanya mengganti snapshot dengan waktu yang sama atau lebih baru.
 - `scripts/setup-db.mjs`: membuat tabel; juga dijalankan oleh `prebuild` saat `DATABASE_URL` tersedia.
 
 ## Deployment
@@ -53,6 +55,12 @@ Setelah deployment berhasil, buka **Hubungkan simpanan** di kanan atas. Pada lay
 5. **Lepaskan perangkat ini** mencabut sesi perangkat tersebut; data dan sesi perangkat lain tetap tersedia. Sesi berlaku 30 hari.
 
 Siapa pun yang mengetahui kode dapat membuka dan mengubah simpanan itu. ID simpanan yang tampil di dialog hanya penanda, tidak bisa dipakai sebagai kode akses.
+
+## Cadangan formasi dan respons HTTP 503
+
+Snapshot formasi merupakan salinan data publik SSCASN, terpisah dari simpanan pribadi pengguna. Setelah pengambilan sumber berhasil, aplikasi menyimpan snapshot di `cpns.source_snapshots`. Proses baru membaca snapshot tersebut sehingga tidak bergantung pada cadangan memori proses sebelumnya. Snapshot lama tetap dapat ditampilkan dengan penanda data lama jika SSCASN gagal diperbarui.
+
+Jika `/api/formasi` mengembalikan 503, periksa isi respons dan log Vercel Functions. Kode `SSCASN_UNAVAILABLE` berarti aplikasi belum memperoleh data sumber dan tidak memiliki snapshot yang dapat dibaca. Log `[SSCASN] Pembaruan gagal` mencatat kegagalan sumber, sedangkan log cadangan Neon menandakan pembacaan atau penulisan database gagal. Pastikan `DATABASE_URL` tersedia di Production dan migrasi `002-source-snapshots.sql` ikut dijalankan oleh build terbaru. Penyebab rinci permintaan yang gagal tetap perlu dipastikan melalui log; status 503 saja tidak membuktikan masalah khusus Windows atau browser.
 
 ## Verifikasi
 

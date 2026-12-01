@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { neon } from "@neondatabase/serverless";
 import nextEnv from "@next/env";
 
@@ -20,18 +20,21 @@ async function setup() {
   const sql = neon(url, {
     fetchOptions: { signal: AbortSignal.timeout(30_000) },
   });
-  const source = await readFile(
-    new URL("../db/migrations/001-saved-formations.sql", import.meta.url),
-    "utf8",
+  const directory = new URL("../db/migrations/", import.meta.url);
+  const files = (await readdir(directory))
+    .filter((name) => /^\d+[-\w]*\.sql$/.test(name))
+    .sort();
+  const sources = await Promise.all(
+    files.map((name) => readFile(new URL(name, directory), "utf8")),
   );
-  const statements = source
-    .split("-- statement-breakpoint")
-    .filter((part) => part.trim());
+  const statements = sources.flatMap((source) =>
+    source.split("-- statement-breakpoint").filter((part) => part.trim()),
+  );
   await sql.transaction([
     sql`SELECT pg_advisory_xact_lock(hashtextextended('cpns:setup', 0))`,
     ...statements.map((statement) => sql.query(statement)),
   ]);
-  console.log("Tabel simpanan CPNS siap. Data yang sudah ada dipertahankan.");
+  console.log("Skema database CPNS siap. Data yang sudah ada dipertahankan.");
 }
 
 try {
