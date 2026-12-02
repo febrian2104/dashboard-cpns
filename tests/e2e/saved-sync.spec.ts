@@ -23,6 +23,12 @@ const fixture = [0, 1].map((index) => ({
   degrees: ["S-1 INFORMATIKA"],
 }));
 
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() =>
+    localStorage.setItem("formasi-cpns:saved-guide:v1", "seen"),
+  );
+});
+
 async function mockFormations(page: Page) {
   await page.route("**/api/formasi", (route) =>
     route.fulfill({
@@ -69,6 +75,13 @@ test("simpanan Neon lintas perangkat, isolasi pengguna, validasi akses, dan logo
     extraHTTPHeaders: headers,
   });
   const accounts: string[] = [];
+  await Promise.all(
+    [first, second, other, guest].map((context) =>
+      context.addInitScript(() =>
+        localStorage.setItem("formasi-cpns:saved-guide:v1", "seen"),
+      ),
+    ),
+  );
   const origin = new URL(baseURL!).origin;
   const mutation = { headers: { Origin: origin } };
   try {

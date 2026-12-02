@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { FormationDetail, FormationSummary } from "../../src/lib/types";
 
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() =>
+    localStorage.setItem("formasi-cpns:saved-guide:v1", "seen"),
+  );
+});
+
 const meta = {
   fetchedAt: "2026-11-30T01:00:00.000Z",
   stale: false,

@@ -2,20 +2,55 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { useSavedFormations } from "./use-saved-formations";
+import { SavedGuideDialog } from "./saved-guide-dialog";
 
 type SavedState = ReturnType<typeof useSavedFormations>;
+const GUIDE_KEY = "formasi-cpns:saved-guide:v1";
 
 export function SavedAccess({ state }: { state: SavedState }) {
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"welcome" | "guide" | "access" | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(GUIDE_KEY) === "seen") return;
+    } catch {
+      // Panduan tetap tersedia ketika penyimpanan browser diblokir.
+    }
+    setView((current) => current ?? "welcome");
+  }, []);
+
+  function rememberGuide() {
+    try {
+      localStorage.setItem(GUIDE_KEY, "seen");
+    } catch {
+      // Kegagalan menyimpan penanda tidak menghalangi penutupan panduan.
+    }
+  }
+
+  function closeGuide() {
+    rememberGuide();
+    if (view === "guide") setView("access");
+    else closeAccess();
+  }
+
+  function closeAccess() {
+    setView(null);
+    requestAnimationFrame(() =>
+      trigger.current?.focus({ preventScroll: true }),
+    );
+  }
+
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         className="secondary whitespace-nowrap text-sm"
         aria-label={
           state.account ? "Kelola simpanan terhubung" : "Hubungkan simpanan"
         }
-        onClick={() => setOpen(true)}
+        onClick={() => setView("access")}
       >
         <span className="sm:hidden">
           {state.account ? "Terhubung" : "Kode akses"}
@@ -24,7 +59,24 @@ export function SavedAccess({ state }: { state: SavedState }) {
           {state.account ? "Simpanan terhubung" : "Hubungkan simpanan"}
         </span>
       </button>
-      {open && <SavedDialog state={state} onClose={() => setOpen(false)} />}
+      {view === "access" && (
+        <SavedDialog
+          state={state}
+          onClose={closeAccess}
+          onGuide={() => setView("guide")}
+        />
+      )}
+      {(view === "welcome" || view === "guide") && (
+        <SavedGuideDialog
+          connected={Boolean(state.account)}
+          returning={view === "guide"}
+          onClose={closeGuide}
+          onConnect={() => {
+            rememberGuide();
+            setView("access");
+          }}
+        />
+      )}
     </>
   );
 }
@@ -32,9 +84,11 @@ export function SavedAccess({ state }: { state: SavedState }) {
 function SavedDialog({
   state,
   onClose,
+  onGuide,
 }: {
   state: SavedState;
   onClose: () => void;
+  onGuide: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [code, setCode] = useState("");
@@ -149,6 +203,14 @@ function SavedDialog({
           ? `ID simpanan ${state.account.label}. Perubahan disimpan ke database untuk simpanan ini.`
           : "Gunakan kode akses yang sama untuk membuka formasi tersimpan dari perangkat mana pun."}
       </p>
+      <button
+        type="button"
+        className="text-button mt-3 text-sm"
+        disabled={state.busy}
+        onClick={onGuide}
+      >
+        Panduan simpanan terhubung
+      </button>
       {(error || state.error) && (
         <p className="notice mt-4" role="alert">
           {error || state.error}

@@ -53,6 +53,7 @@ npm start
 - Logo instansi pada daftar dan panel detail dimuat langsung dari URL resmi SSCASN, tanpa menyimpan berkas gambar di proyek. Instansi yang belum terpetakan atau gambar yang gagal dimuat menampilkan inisial.
 - UI putih-biru; panel samping desktop selebar 560–620 piksel; dialog lapang di tablet dan layar penuh di ponsel, dengan navigasi keyboard dan Escape.
 - Status memuat, kosong, galat, coba kembali, dan penanda data lama.
+- Panduan simpanan terhubung muncul pada kunjungan pertama di setiap browser. Panduan menjelaskan pembuatan kode, penyimpanan formasi, dan pembukaan di perangkat lain; dapat dibuka kembali dari menu simpanan.
 
 ## Persiapan database Neon
 
@@ -66,6 +67,8 @@ npm run db:setup
 `db:setup` membuat tabel pada schema `cpns` tanpa menghapus data. `npm run build` juga menjalankannya melalui `prebuild` jika `DATABASE_URL` tersedia, termasuk untuk branch database baru di Vercel. Tanpa konfigurasi database, dashboard tetap mendukung simpanan browser.
 
 Tombol **Hubungkan simpanan** di kanan atas membuka form pembuatan atau pemasukan kode akses. Kode baru memakai format `CPNS-` diikuti 8 karakter acak berupa huruf kapital A–Z dan angka 0–9, misalnya `CPNS-A1B2C3D4`. Kode berfungsi sebagai kunci rahasia dan hanya hash SHA-256 yang disimpan di database. Kode panjang yang sudah dibuat sebelumnya tetap dapat digunakan. Sesi tiap perangkat memakai token acak 256 bit, disimpan sebagai hash di database serta cookie HttpOnly, SameSite Strict, dan Secure pada produksi, berlaku 30 hari. ID simpanan yang ditampilkan bukan kredensial.
+
+Pada kunjungan pertama, modal **Kenali simpanan terhubung** menjelaskan alurnya. **Hubungkan simpanan** membuka form kode, sementara **Lihat formasi**, tombol Tutup, atau Escape menutup panduan. Membuka panduan tidak membuat akun, membuka sesi, atau memindahkan simpanan lokal. Penanda bahwa panduan sudah ditutup disimpan di `localStorage` dengan kunci `formasi-cpns:saved-guide:v1`, terpisah dari simpanan dan kode akses. Panduan tidak muncul lagi pada browser tersebut setelah ditutup, kecuali data situs dihapus atau penyimpanan browser diblokir. Untuk membacanya kembali, buka menu simpanan lalu **Panduan simpanan terhubung**.
 
 Simpanan terhubung diperbarui saat halaman dimuat, saat tab mendapat fokus kembali, atau lewat **Muat ulang simpanan**. Tidak ada polling atau pembaruan realtime. Simpan/Hapus diproses per formasi dan dibatasi 1.000 formasi per simpanan. Keluar hanya mencabut sesi perangkat tersebut. Kode baru hanya ditampilkan selama halaman pembuatannya masih terbuka; kode yang hilang tidak dapat dipulihkan melalui email. Siapa pun yang memegang kode dapat membuka dan mengubah simpanan tersebut.
 
